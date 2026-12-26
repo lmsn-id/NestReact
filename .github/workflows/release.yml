@@ -1,0 +1,65 @@
+name: Release
+
+# push ke main/master -> release "latest" diganti dengan hasil terbaru
+# push tag v1, v2, v1.2.0 -> release tetap dengan nama tag itu
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type == 'branch' }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm build
+
+      - name: Buat release.zip
+        run: >
+          zip -qr release.zip
+          dist public resources/views drizzle
+          scripts/deploy.mjs scripts/mysql.mjs scripts/key.mjs
+          package.json pnpm-lock.yaml pnpm-workspace.yaml
+          .env.example README.md
+
+      - name: Terbitkan release "latest"
+        if: github.ref_type == 'branch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --cleanup-tag --yes || true
+          gh release create latest release.zip \
+            --target "$GITHUB_SHA" \
+            --title "Terbaru (${GITHUB_SHA::7})" \
+            --notes "Dibuat otomatis dari push terakhir ke $GITHUB_REF_NAME." \
+            --prerelease
+
+      - name: Terbitkan release versi
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" release.zip \
+            --verify-tag \
+            --title "$GITHUB_REF_NAME" \
+            --generate-notes

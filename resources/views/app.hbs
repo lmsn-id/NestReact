@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang='id'>
+  <head>
+    <meta charset='UTF-8' />
+    <meta name='viewport' content='width=device-width, initial-scale=1.0' />
+    <meta name='application-name' content='{{appName}}' />
+    <meta name='color-scheme' content='light dark' />
+    <meta name='theme-color' content='#f3f7fc' media='(prefers-color-scheme: light)' />
+    <meta name='theme-color' content='#060b1c' media='(prefers-color-scheme: dark)' />
+    <link rel='icon' href='{{asset "/favicon.ico"}}' sizes='48x48' />
+    <link rel='apple-touch-icon' href='{{asset "/apple-touch-icon.png"}}' />
+    <link rel='manifest' href='{{asset "/site.webmanifest"}}' />
+
+    <meta property='og:type' content='website' />
+    <meta property='og:site_name' content='{{appName}}' />
+    <meta property='og:title' content='{{appName}}' />
+    <meta property='og:image' content='{{appUrl}}{{asset "/og-image.png"}}' />
+    <meta name='twitter:card' content='summary_large_image' />
+
+    {{#each ssrHead}}
+      {{{this}}}
+    {{/each}}
+
+    {{#if viteDev}}
+      <script type='module'>
+        import RefreshRuntime from '{{viteDev}}/build/@react-refresh';
+        RefreshRuntime.injectIntoGlobalHook(window); window.$RefreshReg$ = () =>
+        {}; window.$RefreshSig$ = () => (type) => type;
+        window.__vite_plugin_react_preamble_installed__ = true;
+      </script>
+      <script type='module' src='{{viteDev}}/build/@vite/client'></script>
+      <script
+        type='module'
+        src='{{viteDev}}/build/resources/js/app.tsx'
+      ></script>
+    {{else}}
+      <link rel='stylesheet' href='/build/app.css' />
+      <script type='module' src='/build/app.js'></script>
+    {{/if}}
+  </head>
+  <body>
+    {{#if ssrBody}}
+      {{{ssrBody}}}
+    {{else}}
+      <script type='application/json' data-page='app'>{{{json page}}}</script>
+      <div id='app'></div>
+    {{/if}}
+  </body>
+</html>

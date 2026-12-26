@@ -1,0 +1,112 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/sora';
+
+/*
+ * WARNA APLIKASI
+ * Ubah di sini saja, semua halaman ikut berubah.
+ * Pakai di halaman: bg-primary, text-primary, border-primary,
+ * bg-secondary, text-muted-foreground, bg-card, dan seterusnya.
+ * Pasangan "-foreground" = warna tulisan di atas warna itu.
+ */
+:root {
+  color-scheme: light;
+
+  --background: #f3f7fc;
+  --foreground: #0a1530;
+  --card: #ffffff;
+  --muted: #e6edf6;
+  --muted-foreground: #51607d;
+  --border: #ccd7e6;
+  --input: #8593ad;
+
+  --primary: #d00a3a;
+  --primary-foreground: #ffffff;
+  --secondary: #0a66b5;
+  --secondary-foreground: #ffffff;
+  --accent: #0fa9c9;
+
+  --success: #0b7350;
+  --danger: #b3261e;
+}
+
+/* Gelap: otomatis mengikuti pengaturan perangkat, tanpa tombol */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    --background: #060b1c;
+    --foreground: #e9f0fb;
+    --card: #0d1530;
+    --muted: #182242;
+    --muted-foreground: #a2b0cd;
+    --border: #28355c;
+    --input: #64739b;
+
+    --primary: #ff4d73;
+    --primary-foreground: #22000b;
+    --secondary: #3cc8f5;
+    --secondary-foreground: #00202e;
+    --accent: #17e0fc;
+
+    --success: #4fd6a4;
+    --danger: #ff8a80;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+
+  --font-display: 'Sora Variable', ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 2px solid var(--secondary);
+    outline-offset: 2px;
+  }
+}
+
+/* Sudut khas: lengkung bulu sayap, dua sudut besar dan dua sudut tajam */
+@utility feather {
+  border-radius: 1.25rem 0.25rem 1.25rem 0.25rem;
+}
+@utility feather-sm {
+  border-radius: 0.75rem 0.2rem 0.75rem 0.2rem;
+}
+
+@keyframes orbit {
+  to {
+    offset-distance: 100%;
+  }
+}
+.electron {
+  offset-rotate: 0deg;
+  animation: orbit 9s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .electron {
+    animation: none;
+  }
+}

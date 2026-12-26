@@ -1,0 +1,5 @@
+allowBuilds:
+  better-sqlite3: false
+  esbuild: true
+minimumReleaseAgeExclude:
+  - nodemailer@11.4.0

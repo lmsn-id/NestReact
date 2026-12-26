@@ -1,0 +1,134 @@
+# Lazer Multifunction
+
+NestJS 12, Inertia, React 19, Tailwind 4, Drizzle (MySQL), Better Auth.
+
+## Menjalankan
+
+```bash
+pnpm install
+cp .env.example .env      # lewati kalau sudah punya .env, lalu isi DB_*
+pnpm key:generate         # membuat AUTH_SECRET
+pnpm db:migrate
+pnpm dev                  # http://localhost:3000
+```
+
+Butuh Node.js 24 atau lebih baru.
+
+Dengan `MAIL_DRIVER=log`, email (link verifikasi dan reset) tampil di terminal.
+
+## Di mana mengubah apa
+
+| Ingin mengubah | Buka |
+| --- | --- |
+| Warna terang dan gelap | `resources/css/app.css` |
+| Halaman | `resources/js/pages` |
+| Kerangka halaman | `resources/js/layouts` |
+| Route dan logika | `src/modules/<fitur>` |
+| Tabel | `src/database/migration`, lalu `pnpm db:migrate` |
+| Arti setiap pengaturan `.env` | `src/config` |
+| Isi email | `src/modules/auth/auth.mailer.ts` |
+
+## Alias import
+
+- `~/` = `src/` (server), contoh `~/config/env.js`
+- `@/` = `resources/js/` (React), contoh `@/components/Button`
+
+Di folder `src/database/migration` tetap pakai `./`, karena dibaca drizzle-kit.
+
+## Controller dan service
+
+Controller hanya menerima permintaan dan memanggil service. Semua logika ada di
+`*.service.ts`. Kalau service butuh cookie atau session, teruskan `@Http()`.
+
+## Struktur auth
+
+```
+src/modules/auth/
+  auth.module.ts           merangkai semuanya
+  better-auth.factory.ts   pengaturan Better Auth
+  controllers/             route, hanya memanggil service
+  services/                logika login, register, OAuth, reset, verifikasi
+  session/                 satu file per SESSION_DRIVER
+  hooks/                   batas percobaan dan penandatanganan JWT
+  session.middleware.ts    mengisi req.auth di setiap permintaan
+  auth.guards.ts           @RequireLogin() @RequireVerified() @GuestOnly()
+  auth.actions.ts          penghubung service ke Better Auth
+  auth.mailer.ts           email verifikasi dan reset
+  auth.cleanup.ts          membuang data kedaluwarsa tiap jam
+  dto/
+```
+
+## Cara menyimpan session
+
+| `SESSION_DRIVER` | Cara kerja | Mengeluarkan perangkat lain |
+| --- | --- | --- |
+| `database` | tabel `session` dibaca tiap permintaan | bisa, langsung |
+| `redis` | sama, di Redis | bisa, langsung |
+| `jwt` | satu token terenkripsi di cookie | tidak bisa |
+
+Mode `jwt` mengikuti Auth.js v5:
+
+- Tidak ada refresh token dan tidak ada session di database.
+- Database dibaca saat login. Setelah itu user dibaca dari token. Pengecualian:
+  selama email belum terverifikasi, status verifikasinya dicek ke database.
+- Setiap session dibaca, token ditandatangani ulang dan `JWT_MAX_AGE` dihitung
+  dari awal. Yang tidak membuka aplikasi selama itu harus masuk lagi.
+- Token yang sudah keluar tetap sah sampai habis, termasuk setelah logout, ganti
+  password, atau akun dihapus. Mengganti `AUTH_SECRET` membatalkan semuanya.
+
+Menambah cara baru: buat satu file di `session/`, daftarkan di
+`session/session.strategy.ts`, tambahkan namanya di `src/config/auth.config.ts`.
+
+## Login Google dan GitHub
+
+Isi `GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET` atau pasangan `GITHUB_*` di `.env`,
+lalu jalankan ulang server. Tombolnya muncul sendiri (`components/SocialLogin.tsx`).
+
+| Provider | Tempat membuat | Alamat callback |
+| --- | --- | --- |
+| Google | console.cloud.google.com, APIs & Services, Credentials | `APP_URL/api/auth/callback/google` |
+| GitHub | github.com/settings/developers, OAuth Apps | `APP_URL/api/auth/callback/github` |
+
+Email yang sama dengan akun password otomatis digabung, asalkan email akun itu
+sudah diverifikasi.
+
+## Release otomatis
+
+`.github/workflows/release.yml` membuat `release.zip` dengan Node.js 24:
+
+- `git push` ke `main` atau `master`: release bernama `latest` diganti isinya.
+- `git tag v1 && git push origin v1`: release tetap bernama `v1`.
+
+Memasang `release.zip` di server:
+
+```bash
+unzip release.zip
+pnpm install --prod --frozen-lockfile
+cp .env.example .env      # isi DB_*, APP_URL, dan lainnya
+pnpm key:generate
+pnpm db:deploy
+NODE_ENV=production pnpm start:prod
+```
+
+## Memakai di controller
+
+```ts
+@Controller('produk')
+@RequireVerified()
+export class ProdukController {
+  constructor(private readonly produkService: ProdukService) {}
+
+  @Get()
+  @Inertia('Produk')
+  index(@Http() http: HttpContext) {
+    return this.produkService.milik(http.req.auth!.user);
+  }
+}
+```
+
+## Sebelum online
+
+- `APP_URL` memakai `https://` supaya cookie otomatis `Secure`.
+- Di belakang nginx atau Cloudflare, isi `TRUST_PROXY` dengan jumlah proxy.
+  Kalau salah, semua pengunjung dianggap satu IP.
+- `MAIL_DRIVER=smtp`. Dengan `log`, link reset tertulis di log server.
