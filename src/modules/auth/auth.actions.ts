@@ -10,6 +10,7 @@ import { InertiaService } from 'inertia-nestjs';
 import { forwardCookies } from '~/common/http/forward-cookies.js';
 import type { HttpContext } from '~/common/http/http-context.js';
 import { AUTH_CONFIG, type AuthConfig } from '~/config/auth.config.js';
+import { currentHttp } from '~/support/route/request-context.js';
 import { MAIL_DOWN } from './auth.mailer.js';
 import { AUTH, type Auth } from './better-auth.factory.js';
 
@@ -18,6 +19,11 @@ interface ApiErrorBody {
   message?: string;
   retryAfter?: number;
 }
+
+type Action<T> = (
+  api: Auth['api'],
+  call: { headers: Headers; returnHeaders: true },
+) => Promise<{ headers: Headers; response: T }>;
 
 /**
  * Jembatan antara service dan Better Auth: meneruskan cookie ke browser dan
@@ -31,6 +37,16 @@ export class AuthActions {
     private readonly inertia: InertiaService,
   ) {}
 
+  /** run() untuk permintaan yang sedang berjalan, tanpa meneruskan http */
+  perform<T>(field: string, action: Action<T>) {
+    return this.run(currentHttp(), field, action);
+  }
+
+  /** flash() untuk permintaan yang sedang berjalan */
+  message(status: string) {
+    this.flash(currentHttp(), status);
+  }
+
   /** Pesan sekali tampil di halaman berikutnya */
   flash({ res }: HttpContext, status: string) {
     this.inertia.flash(res, { status });
@@ -40,10 +56,7 @@ export class AuthActions {
   async run<T>(
     { req, res }: HttpContext,
     field: string,
-    action: (
-      api: Auth['api'],
-      call: { headers: Headers; returnHeaders: true },
-    ) => Promise<{ headers: Headers; response: T }>,
+    action: Action<T>,
   ): Promise<T> {
     try {
       const { headers, response } = await action(this.auth.api, {

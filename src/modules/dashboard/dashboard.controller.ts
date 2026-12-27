@@ -1,6 +1,5 @@
 import { Controller, Param } from '@nestjs/common';
 
-import { Http, type HttpContext } from '~/common/http/http-context.js';
 import { to_route, view } from '~/support/route/index.js';
 import { DashboardService } from './dashboard.service.js';
 
@@ -9,17 +8,17 @@ import { DashboardService } from './dashboard.service.js';
 export class DashboardController {
   constructor(private readonly dashboardService: DashboardService) {}
 
-  async index(@Http() http: HttpContext) {
-    return view('dashboard', await this.dashboardService.overview(http));
+  async index() {
+    return view('dashboard', await this.dashboardService.overview());
   }
 
-  async destroyOthers(@Http() http: HttpContext) {
-    await this.dashboardService.revokeOthers(http);
+  async destroyOthers() {
+    await this.dashboardService.revokeOthers();
     return to_route('dashboard');
   }
 
-  async destroy(@Param('id') id: string, @Http() http: HttpContext) {
-    await this.dashboardService.revoke(id, http);
+  async destroy(@Param('id') id: string) {
+    await this.dashboardService.revoke(id);
     return to_route('dashboard');
   }
 }

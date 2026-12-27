@@ -1,6 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import type { HttpContext } from '~/common/http/http-context.js';
 import { AUTH_CONFIG, type AuthConfig } from '~/config/auth.config.js';
 import { AuthActions } from '~/modules/auth/auth.actions.js';
 import { AuthMailer } from '~/modules/auth/auth.mailer.js';
@@ -9,6 +8,7 @@ import type {
   DeleteAccountDto,
   ProfileDto,
 } from '~/modules/auth/dto/auth.dto.js';
+import { request } from '~/support/route/index.js';
 
 @Injectable()
 export class ProfileService {
@@ -18,8 +18,8 @@ export class ProfileService {
     @Inject(AUTH_CONFIG) private readonly config: AuthConfig,
   ) {}
 
-  async details(http: HttpContext) {
-    const accounts = await this.actions.run(http, 'name', (api, call) =>
+  async details() {
+    const accounts = await this.actions.perform('name', (api, call) =>
       api.listUserAccounts(call),
     );
     const providers = accounts.map((account) => account.providerId);
@@ -29,18 +29,18 @@ export class ProfileService {
     };
   }
 
-  async update({ name, email }: ProfileDto, http: HttpContext) {
-    const { user } = http.req.auth!;
+  async update({ name, email }: ProfileDto) {
+    const { user } = request().auth!;
     let status = 'Profil sudah disimpan.';
     if (email !== user.email) await this.mailer.assertReady('email');
 
     if (name !== user.name) {
-      await this.actions.run(http, 'name', (api, call) =>
+      await this.actions.perform('name', (api, call) =>
         api.updateUser({ body: { name }, ...call }),
       );
     }
     if (email !== user.email) {
-      await this.actions.run(http, 'email', (api, call) =>
+      await this.actions.perform('email', (api, call) =>
         api.changeEmail({
           body: { newEmail: email, callbackURL: '/profile' },
           ...call,
@@ -48,16 +48,13 @@ export class ProfileService {
       );
       status = `Kalau ${email} bisa dipakai, link verifikasi sudah dikirim ke sana.`;
     }
-    this.actions.flash(http, status);
+    this.actions.message(status);
   }
 
-  async changePassword(
-    { currentPassword, password }: ChangePasswordDto,
-    http: HttpContext,
-  ) {
-    const { hasPassword } = await this.details(http);
+  async changePassword({ currentPassword, password }: ChangePasswordDto) {
+    const { hasPassword } = await this.details();
     if (hasPassword) {
-      await this.actions.run(http, 'currentPassword', (api, call) =>
+      await this.actions.perform('currentPassword', (api, call) =>
         api.changePassword({
           body: {
             currentPassword: currentPassword ?? '',
@@ -68,22 +65,21 @@ export class ProfileService {
         }),
       );
     } else {
-      await this.actions.run(http, 'password', (api, call) =>
+      await this.actions.perform('password', (api, call) =>
         api.setPassword({ body: { newPassword: password }, ...call }),
       );
     }
     const revoked = hasPassword && this.config.session.driver !== 'jwt';
-    this.actions.flash(
-      http,
+    this.actions.message(
       revoked
         ? 'Password sudah disimpan. Perangkat lain otomatis keluar.'
         : 'Password sudah disimpan.',
     );
   }
 
-  async remove({ deletePassword }: DeleteAccountDto, http: HttpContext) {
-    const { hasPassword } = await this.details(http);
-    await this.actions.run(http, 'deletePassword', (api, call) =>
+  async remove({ deletePassword }: DeleteAccountDto) {
+    const { hasPassword } = await this.details();
+    await this.actions.perform('deletePassword', (api, call) =>
       api.deleteUser({
         // tanpa password (akun Google/GitHub), login harus masih baru
         body: hasPassword ? { password: deletePassword || '-' } : {},

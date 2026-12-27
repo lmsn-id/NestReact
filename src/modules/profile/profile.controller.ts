@@ -1,6 +1,5 @@
 import { Body, Controller } from '@nestjs/common';
 
-import { Http, type HttpContext } from '~/common/http/http-context.js';
 import {
   ChangePasswordDto,
   DeleteAccountDto,
@@ -14,25 +13,22 @@ import { ProfileService } from './profile.service.js';
 export class ProfileController {
   constructor(private readonly profileService: ProfileService) {}
 
-  async edit(@Http() http: HttpContext) {
-    return view('profile', await this.profileService.details(http));
+  async edit() {
+    return view('profile', await this.profileService.details());
   }
 
-  async update(@Body() body: ProfileDto, @Http() http: HttpContext) {
-    await this.profileService.update(body, http);
+  async update(@Body() body: ProfileDto) {
+    await this.profileService.update(body);
     return to_route('profile.edit');
   }
 
-  async updatePassword(
-    @Body() body: ChangePasswordDto,
-    @Http() http: HttpContext,
-  ) {
-    await this.profileService.changePassword(body, http);
+  async updatePassword(@Body() body: ChangePasswordDto) {
+    await this.profileService.changePassword(body);
     return to_route('profile.edit');
   }
 
-  async destroy(@Body() body: DeleteAccountDto, @Http() http: HttpContext) {
-    await this.profileService.remove(body, http);
+  async destroy(@Body() body: DeleteAccountDto) {
+    await this.profileService.remove(body);
     return redirect('/');
   }
 }
