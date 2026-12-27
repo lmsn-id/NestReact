@@ -1,12 +1,17 @@
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
+import { useTranslations } from 'use-intl';
+import Link from '@/components/Link';
+import LocaleSwitcher from '@/components/LocaleSwitcher';
 import LogoutButton from '@/components/LogoutButton';
 import Status from '@/components/Status';
+import ThemeToggle from '@/components/ThemeToggle';
+import { useLocale } from '@/lib/i18n';
 
 const MENU = [
-  { href: '/dashboard', label: 'Dashboard' },
-  { href: '/profile', label: 'Profil' },
-];
+  { href: '/dashboard', label: 'dashboard' },
+  { href: '/profile', label: 'profile' },
+] as const;
 
 /** Kerangka halaman setelah login */
 export default function AppLayout({
@@ -16,7 +21,9 @@ export default function AppLayout({
   title: string;
   children: ReactNode;
 }) {
-  const { url, props } = usePage();
+  const t = useTranslations('Menu');
+  const { appName } = usePage().props;
+  const { path } = useLocale();
 
   return (
     <div className="min-h-svh">
@@ -28,21 +35,25 @@ export default function AppLayout({
             className="flex items-center gap-2.5 font-display text-sm font-semibold"
           >
             <img src="/logo.webp" alt="" className="h-8 w-auto" />
-            <span className="max-sm:sr-only">{props.appName}</span>
+            <span className="max-sm:sr-only">{appName}</span>
           </Link>
           <nav className="flex gap-1 text-sm">
             {MENU.map(({ href, label }) => (
               <Link
                 key={href}
                 href={href}
-                aria-current={url.startsWith(href) ? 'page' : undefined}
+                aria-current={path.startsWith(href) ? 'page' : undefined}
                 className="flex min-h-11 items-center border-b-2 border-transparent px-3 text-muted-foreground hover:text-foreground aria-[current]:border-primary aria-[current]:font-semibold aria-[current]:text-foreground"
               >
-                {label}
+                {t(label)}
               </Link>
             ))}
           </nav>
-          <LogoutButton className="ml-auto min-h-11 cursor-pointer px-2 text-sm font-medium text-muted-foreground hover:text-primary" />
+          <div className="ml-auto flex items-center">
+            <ThemeToggle />
+            <LocaleSwitcher />
+            <LogoutButton className="min-h-11 cursor-pointer px-2 text-sm font-medium text-muted-foreground hover:text-primary" />
+          </div>
         </div>
       </header>
       <main className="mx-auto max-w-5xl px-5 py-10">

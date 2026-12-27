@@ -36,7 +36,7 @@ export function throttle(spec: string): Type<CanActivate> {
       );
       if (allowed) return true;
       http.getResponse<Response>().setHeader('Retry-After', retryAfter);
-      throw new HttpException('Too Many Attempts.', 429);
+      throw new HttpException('Terlalu banyak percobaan.', 429);
     }
   }
   return ThrottleGuard;

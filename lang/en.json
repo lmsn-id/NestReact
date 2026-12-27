@@ -1,0 +1,167 @@
+{
+  "Common": {
+    "login": "Log in",
+    "register": "Sign up",
+    "logout": "Log out",
+    "email": "Email",
+    "password": "Password",
+    "name": "Name",
+    "newPassword": "New password",
+    "repeatNewPassword": "Repeat new password",
+    "minPassword": "At least {min} characters",
+    "language": "Language",
+    "or": "or",
+    "loginWith": "Log in with {provider}",
+    "theme": "Switch the display to light or dark"
+  },
+  "Menu": {
+    "dashboard": "Dashboard",
+    "profile": "Profile"
+  },
+  "Home": {
+    "title": "Welcome",
+    "metaDescription": "{appName}: log in, sign up, and manage your account in one place.",
+    "heading": "Welcome to <name>{appName}</name>",
+    "intro": "Your application is running. New pages start in <file>src/routes/web.ts</file>, and the steps below show you the rest.",
+    "seeSteps": "How to create a route",
+    "steps": {
+      "route": {
+        "title": "Create a route",
+        "text": "Every page address lives in one file, like routes/web.php in Laravel. Add new routes below the existing ones."
+      },
+      "page": {
+        "title": "Create the page",
+        "text": "The name in view() points to the page file, and data from the route arrives as props. For folders, use a dot, such as admin.users for admin/Users.tsx."
+      },
+      "controller": {
+        "title": "Use a controller",
+        "text": "When a page needs data or logic, point the route to a controller. The controller calls a service, then returns view(). Both are detected automatically, with nothing else to register."
+      },
+      "protect": {
+        "title": "Protect a page",
+        "text": "Wrap routes in middleware. Visitors who are not logged in go to the login page, then come back."
+      },
+      "language": {
+        "title": "Write text once",
+        "text": "Write Indonesian only. While pnpm dev is running, the other languages are generated for you, including messages from the server."
+      },
+      "database": {
+        "title": "Connect the database",
+        "text": "Fill in the MySQL connection in .env. Create a table file, add its columns, then apply it to the database."
+      },
+      "color": {
+        "title": "Change the colors",
+        "text": "All colors live in one place, separate for light and dark mode. Use them as bg-primary, text-secondary, and so on."
+      },
+      "auth": {
+        "title": "Configure login",
+        "text": "Session storage, attempt limits, Redis, email, and Google or GitHub login are all set in .env."
+      }
+    }
+  },
+  "Login": {
+    "description": "Continue to your dashboard.",
+    "noAccount": "Don't have an account?",
+    "remember": "Remember me",
+    "forgot": "Forgot password?",
+    "locked": "Too many failed attempts. Login is temporarily locked.",
+    "retryIn": "Try again in {seconds} seconds"
+  },
+  "Register": {
+    "title": "Create an account",
+    "description": "After you sign up, we'll send a verification link to your email.",
+    "hasAccount": "Already have an account?",
+    "repeatPassword": "Repeat password"
+  },
+  "ForgotPassword": {
+    "title": "Forgot password",
+    "description": "Enter your account email and we'll send you a link to create a new password.",
+    "back": "Back to login",
+    "submit": "Send reset link"
+  },
+  "ResetPassword": {
+    "description": "All devices that are still logged in will be logged out.",
+    "newLink": "Request a new link",
+    "submit": "Save password"
+  },
+  "VerifyEmail": {
+    "title": "Check your email",
+    "description": "Open the verification link we sent to {email}. Nothing there? Check your spam folder or send it again.",
+    "wrongEmail": "Wrong email address?",
+    "changeEmail": "Change it in your profile",
+    "resend": "Send the link again"
+  },
+  "Dashboard": {
+    "greeting": "Hello, {name}",
+    "signedInAs": "You are logged in as {email}.",
+    "thisSession": "This session",
+    "drivers": {
+      "database": "The session is read from the table on every request. Logging out takes effect immediately.",
+      "jwt": "The user is read from the token in the cookie, without the database. The signature is renewed on every page load.",
+      "redis": "The session is read from Redis on every request. Logging out takes effect immediately."
+    },
+    "since": "Logged in since",
+    "expires": "Expires",
+    "lifetime": "Session lifetime",
+    "storedIn": "Stored in",
+    "loginLimit": "Login limit",
+    "loginLimitValue": "{max} failed attempts, locked for {duration}",
+    "limitStore": "Attempts counted in",
+    "devices": "Logged-in devices",
+    "signOutOthers": "Log out the others",
+    "unknownIp": "Unknown IP",
+    "deviceInfo": "{ip}, updated {date}",
+    "thisDevice": "This device",
+    "signOut": "Log out",
+    "signOutDevice": "Log out {device}"
+  },
+  "Profile": {
+    "save": "Save profile",
+    "newEmailHint": "The new email is used once its verification link has been opened.",
+    "unverifiedHint": "This email has not been verified yet.",
+    "currentPassword": "Current password",
+    "changePassword": "Change password",
+    "createPassword": "Create password",
+    "confirmDelete": "Delete this account forever?",
+    "deletePassword": "Enter your password to delete the account",
+    "deleteAccount": "Delete account",
+    "account": "Account details",
+    "linkedWith": "Connected with {providers}.",
+    "accountHint": "The name and email you use to log in.",
+    "passwordHint": "Use a password you don't use anywhere else.",
+    "noPasswordHint": "You log in through another account. Create a password if you also want to log in with your email.",
+    "deleteHint": "All account data is deleted and cannot be recovered."
+  },
+  "Error": {
+    "403": {
+      "title": "Not allowed",
+      "text": "Your account does not have access to this page."
+    },
+    "404": {
+      "title": "Page not found",
+      "text": "The address is wrong or the page has moved."
+    },
+    "429": {
+      "title": "Too many requests",
+      "text": "Wait a moment, then reload the page."
+    },
+    "500": {
+      "title": "Server error",
+      "text": "This error has been logged. Please try again later."
+    },
+    "503": {
+      "title": "Under maintenance",
+      "text": "The application will be back soon."
+    },
+    "home": "Go to the home page"
+  },
+  "Format": {
+    "days": "{n, plural, one {# day} other {# days}}",
+    "hours": "{n, plural, one {# hour} other {# hours}}",
+    "minutes": "{n, plural, one {# minute} other {# minutes}}",
+    "seconds": "{n, plural, one {# second} other {# seconds}}",
+    "unknownDevice": "Unknown device",
+    "otherBrowser": "Another browser",
+    "browserOn": "{browser} on {system}"
+  }
+}

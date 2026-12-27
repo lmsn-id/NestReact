@@ -54,7 +54,7 @@ jobs:
       - name: Buat release.zip
         run: >
           zip -qr release.zip
-          dist public resources/views drizzle
+          dist public bootstrap/ssr lang resources/views drizzle
           scripts/deploy.mjs scripts/mysql.mjs scripts/key.mjs
           package.json pnpm-lock.yaml pnpm-workspace.yaml
           .env.example README.md

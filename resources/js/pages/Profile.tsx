@@ -1,5 +1,6 @@
 import { useForm, usePage } from '@inertiajs/react';
-import type { SubmitEvent, ReactNode } from 'react';
+import type { FormEvent, ReactNode } from 'react';
+import { useFormatter, useTranslations } from 'use-intl';
 import Button from '@/components/Button';
 import Field from '@/components/Field';
 import AppLayout from '@/layouts/AppLayout';
@@ -27,10 +28,12 @@ function Section({
 }
 
 function ProfileForm() {
+  const t = useTranslations('Profile');
+  const c = useTranslations('Common');
   const user = usePage().props.auth.user!;
   const form = useForm({ name: user.name, email: user.email });
 
-  function submit(event: SubmitEvent) {
+  function submit(event: FormEvent) {
     event.preventDefault();
     form.patch('/profile', { preserveScroll: true });
   }
@@ -38,7 +41,7 @@ function ProfileForm() {
   return (
     <form onSubmit={submit} className="space-y-5" noValidate>
       <Field
-        label="Nama"
+        label={c('name')}
         name="name"
         autoComplete="name"
         required
@@ -47,28 +50,26 @@ function ProfileForm() {
         error={form.errors.name}
       />
       <Field
-        label="Email"
+        label={c('email')}
         type="email"
         name="email"
         autoComplete="username"
         required
-        hint={
-          user.emailVerified
-            ? 'Email baru dipakai setelah link verifikasinya dibuka.'
-            : 'Email ini belum diverifikasi.'
-        }
+        hint={user.emailVerified ? t('newEmailHint') : t('unverifiedHint')}
         value={form.data.email}
         onChange={(e) => form.setData('email', e.target.value)}
         error={form.errors.email}
       />
       <Button type="submit" disabled={form.processing}>
-        Simpan profil
+        {t('save')}
       </Button>
     </form>
   );
 }
 
 function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
+  const t = useTranslations('Profile');
+  const c = useTranslations('Common');
   const { minPassword } = usePage().props;
   const form = useForm({
     currentPassword: '',
@@ -76,7 +77,7 @@ function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
     passwordConfirmation: '',
   });
 
-  function submit(event: SubmitEvent) {
+  function submit(event: FormEvent) {
     event.preventDefault();
     form.put('/profile/password', {
       preserveScroll: true,
@@ -88,7 +89,7 @@ function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
     <form onSubmit={submit} className="space-y-5" noValidate>
       {hasPassword && (
         <Field
-          label="Password saat ini"
+          label={t('currentPassword')}
           type="password"
           name="currentPassword"
           autoComplete="current-password"
@@ -99,18 +100,18 @@ function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
         />
       )}
       <Field
-        label="Password baru"
+        label={c('newPassword')}
         type="password"
         name="password"
         autoComplete="new-password"
         required
-        hint={`Minimal ${minPassword} karakter`}
+        hint={c('minPassword', { min: minPassword })}
         value={form.data.password}
         onChange={(e) => form.setData('password', e.target.value)}
         error={form.errors.password}
       />
       <Field
-        label="Ulangi password baru"
+        label={c('repeatNewPassword')}
         type="password"
         name="passwordConfirmation"
         autoComplete="new-password"
@@ -120,18 +121,19 @@ function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
         error={form.errors.passwordConfirmation}
       />
       <Button type="submit" variant="secondary" disabled={form.processing}>
-        {hasPassword ? 'Ganti password' : 'Buat password'}
+        {hasPassword ? t('changePassword') : t('createPassword')}
       </Button>
     </form>
   );
 }
 
 function DeleteForm({ hasPassword }: { hasPassword: boolean }) {
+  const t = useTranslations('Profile');
   const form = useForm({ deletePassword: '' });
 
-  function submit(event: SubmitEvent) {
+  function submit(event: FormEvent) {
     event.preventDefault();
-    if (!window.confirm('Hapus akun ini selamanya?')) return;
+    if (!window.confirm(t('confirmDelete'))) return;
     form.delete('/profile', {
       preserveScroll: true,
       onFinish: () => form.reset(),
@@ -142,7 +144,7 @@ function DeleteForm({ hasPassword }: { hasPassword: boolean }) {
     <form onSubmit={submit} className="space-y-5" noValidate>
       {hasPassword ? (
         <Field
-          label="Tulis password untuk menghapus akun"
+          label={t('deletePassword')}
           type="password"
           name="deletePassword"
           autoComplete="current-password"
@@ -159,7 +161,7 @@ function DeleteForm({ hasPassword }: { hasPassword: boolean }) {
         )
       )}
       <Button type="submit" variant="danger" disabled={form.processing}>
-        Hapus akun
+        {t('deleteAccount')}
       </Button>
     </form>
   );
@@ -171,33 +173,30 @@ interface ProfileProps {
 }
 
 export default function Profile({ hasPassword, linked }: ProfileProps) {
+  const t = useTranslations('Profile');
+  const c = useTranslations('Common');
+  const menu = useTranslations('Menu');
+  const list = useFormatter();
   return (
-    <AppLayout title="Profil">
-      <h1 className="mb-8 text-3xl font-bold">Profil</h1>
+    <AppLayout title={menu('profile')}>
+      <h1 className="mb-8 text-3xl font-bold">{menu('profile')}</h1>
       <Section
-        title="Data akun"
+        title={t('account')}
         description={
           linked.length
-            ? `Terhubung dengan ${linked.join(' dan ')}.`
-            : 'Nama dan email yang dipakai untuk masuk.'
+            ? t('linkedWith', { providers: list.list(linked) })
+            : t('accountHint')
         }
       >
         <ProfileForm />
       </Section>
       <Section
-        title="Password"
-        description={
-          hasPassword
-            ? 'Pakai password yang tidak dipakai di tempat lain.'
-            : 'Anda masuk lewat akun lain. Buat password kalau ingin masuk dengan email juga.'
-        }
+        title={c('password')}
+        description={hasPassword ? t('passwordHint') : t('noPasswordHint')}
       >
         <PasswordForm hasPassword={hasPassword} />
       </Section>
-      <Section
-        title="Hapus akun"
-        description="Semua data akun dihapus dan tidak bisa dikembalikan."
-      >
+      <Section title={t('deleteAccount')} description={t('deleteHint')}>
         <DeleteForm hasPassword={hasPassword} />
       </Section>
     </AppLayout>

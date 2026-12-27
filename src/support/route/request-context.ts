@@ -14,6 +14,9 @@ export function requestContext(
   storage.run({ req, res }, next);
 }
 
+/** null kalau tidak ada permintaan, misalnya di tugas terjadwal */
+export const activeHttp = () => storage.getStore() ?? null;
+
 export function currentHttp(): HttpContext {
   const http = storage.getStore();
   if (!http) throw new Error('Hanya bisa dipanggil saat ada permintaan masuk');

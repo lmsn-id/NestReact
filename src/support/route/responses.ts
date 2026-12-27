@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 import type { HttpContext } from '~/common/http/http-context.js';
+import { translateValues } from '~/support/i18n/translate.js';
 import { route, type RouteParams } from './url.js';
 
 /** Jawaban yang tahu cara mengirim dirinya sendiri. */
@@ -75,9 +76,11 @@ export class Redirect extends Responsable {
   }
 
   send({ req, res }: HttpContext, inertia: InertiaService) {
-    if (Object.keys(this.flash).length) inertia.flash(res, this.flash);
+    if (Object.keys(this.flash).length)
+      inertia.flash(res, translateValues(this.flash));
     if (this.to === undefined || this.errors) {
-      inertia.redirectBack(req, res, this.errors, this.to);
+      const errors = this.errors && translateValues(this.errors);
+      inertia.redirectBack(req, res, errors, this.to);
     } else {
       // setelah mengirim form, browser harus membuka tujuan dengan GET
       const form = !['GET', 'HEAD'].includes(req.method);
@@ -113,5 +116,5 @@ export function to_route(name: string, params?: RouteParams) {
 /** Berhenti dengan kode kesalahan: abort(404), abort(403, 'Bukan milik Anda') */
 export function abort(status: number, message?: string): never {
   if (status === 404) throw new NotFoundException(message);
-  throw new HttpException(message ?? 'Error', status);
+  throw new HttpException(message ?? `Error ${status}`, status);
 }

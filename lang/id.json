@@ -1,0 +1,167 @@
+{
+  "Common": {
+    "login": "Masuk",
+    "register": "Daftar",
+    "logout": "Keluar",
+    "email": "Email",
+    "password": "Password",
+    "name": "Nama",
+    "newPassword": "Password baru",
+    "repeatNewPassword": "Ulangi password baru",
+    "minPassword": "Minimal {min} karakter",
+    "language": "Bahasa",
+    "or": "atau",
+    "loginWith": "Masuk dengan {provider}",
+    "theme": "Ganti tampilan terang atau gelap"
+  },
+  "Menu": {
+    "dashboard": "Dashboard",
+    "profile": "Profil"
+  },
+  "Home": {
+    "title": "Selamat datang",
+    "metaDescription": "{appName}: masuk, daftar, dan kelola akun Anda di satu tempat.",
+    "heading": "Selamat datang di <name>{appName}</name>",
+    "intro": "Aplikasi Anda sudah menyala. Halaman baru dimulai dari <file>src/routes/web.ts</file>, dan langkah di bawah menunjukkan sisanya.",
+    "seeSteps": "Cara membuat route",
+    "steps": {
+      "route": {
+        "title": "Buat route",
+        "text": "Semua alamat halaman ditulis di satu file, seperti routes/web.php di Laravel. Tambahkan route baru di bawah yang sudah ada."
+      },
+      "page": {
+        "title": "Buat halamannya",
+        "text": "Nama di view() menunjuk ke file halaman, dan data dari route diterima sebagai props. Untuk folder, pakai titik, misalnya admin.users untuk admin/Users.tsx."
+      },
+      "controller": {
+        "title": "Pakai controller",
+        "text": "Kalau halaman butuh data atau logika, arahkan route ke controller. Controller memanggil service, lalu mengembalikan view(). Keduanya otomatis dikenali, tidak perlu didaftarkan di tempat lain."
+      },
+      "protect": {
+        "title": "Lindungi halaman",
+        "text": "Bungkus route dengan middleware. Pengunjung yang belum masuk dibawa ke halaman login, lalu kembali lagi."
+      },
+      "language": {
+        "title": "Tulis teks sekali",
+        "text": "Tulis bahasa Indonesia saja. Selama pnpm dev menyala, bahasa lain dibuat otomatis, termasuk pesan dari server."
+      },
+      "database": {
+        "title": "Hubungkan database",
+        "text": "Isi koneksi MySQL di .env. Buat file tabel, tambah kolomnya, lalu terapkan ke database."
+      },
+      "color": {
+        "title": "Ganti warna",
+        "text": "Semua warna ada di satu tempat, terpisah untuk mode terang dan gelap. Panggil dengan bg-primary, text-secondary, dan seterusnya."
+      },
+      "auth": {
+        "title": "Atur login",
+        "text": "Cara menyimpan session, batas percobaan, Redis, email, dan login Google atau GitHub semuanya diatur dari .env."
+      }
+    }
+  },
+  "Login": {
+    "description": "Lanjutkan ke dashboard Anda.",
+    "noAccount": "Belum punya akun?",
+    "remember": "Ingat saya",
+    "forgot": "Lupa password?",
+    "locked": "Terlalu banyak percobaan gagal. Login dikunci sementara.",
+    "retryIn": "Coba lagi dalam {seconds} detik"
+  },
+  "Register": {
+    "title": "Buat akun",
+    "description": "Setelah mendaftar, kami kirim link verifikasi ke email Anda.",
+    "hasAccount": "Sudah punya akun?",
+    "repeatPassword": "Ulangi password"
+  },
+  "ForgotPassword": {
+    "title": "Lupa password",
+    "description": "Tulis email akun Anda, kami kirim link untuk membuat password baru.",
+    "back": "Kembali ke halaman masuk",
+    "submit": "Kirim link reset"
+  },
+  "ResetPassword": {
+    "description": "Semua perangkat yang masih masuk akan dikeluarkan.",
+    "newLink": "Minta link baru",
+    "submit": "Simpan password"
+  },
+  "VerifyEmail": {
+    "title": "Periksa email Anda",
+    "description": "Buka link verifikasi yang kami kirim ke {email}. Belum ada? Periksa folder spam atau kirim ulang.",
+    "wrongEmail": "Salah tulis email?",
+    "changeEmail": "Ganti di profil",
+    "resend": "Kirim ulang link"
+  },
+  "Dashboard": {
+    "greeting": "Halo, {name}",
+    "signedInAs": "Anda sudah masuk sebagai {email}.",
+    "thisSession": "Session ini",
+    "drivers": {
+      "database": "Session dibaca dari tabel setiap permintaan. Logout langsung berlaku.",
+      "jwt": "User dibaca dari token di cookie, tanpa database. Signature diperbarui setiap halaman dibuka.",
+      "redis": "Session dibaca dari Redis setiap permintaan. Logout langsung berlaku."
+    },
+    "since": "Masuk sejak",
+    "expires": "Berakhir",
+    "lifetime": "Umur session",
+    "storedIn": "Disimpan di",
+    "loginLimit": "Batas login",
+    "loginLimitValue": "{max} kali gagal, kunci {duration}",
+    "limitStore": "Hitungan batas di",
+    "devices": "Perangkat yang masuk",
+    "signOutOthers": "Keluarkan yang lain",
+    "unknownIp": "IP tidak diketahui",
+    "deviceInfo": "{ip}, diperbarui {date}",
+    "thisDevice": "Perangkat ini",
+    "signOut": "Keluarkan",
+    "signOutDevice": "Keluarkan {device}"
+  },
+  "Profile": {
+    "save": "Simpan profil",
+    "newEmailHint": "Email baru dipakai setelah link verifikasinya dibuka.",
+    "unverifiedHint": "Email ini belum diverifikasi.",
+    "currentPassword": "Password saat ini",
+    "changePassword": "Ganti password",
+    "createPassword": "Buat password",
+    "confirmDelete": "Hapus akun ini selamanya?",
+    "deletePassword": "Tulis password untuk menghapus akun",
+    "deleteAccount": "Hapus akun",
+    "account": "Data akun",
+    "linkedWith": "Terhubung dengan {providers}.",
+    "accountHint": "Nama dan email yang dipakai untuk masuk.",
+    "passwordHint": "Pakai password yang tidak dipakai di tempat lain.",
+    "noPasswordHint": "Anda masuk lewat akun lain. Buat password kalau ingin masuk dengan email juga.",
+    "deleteHint": "Semua data akun dihapus dan tidak bisa dikembalikan."
+  },
+  "Error": {
+    "home": "Ke halaman awal",
+    "403": {
+      "title": "Tidak diizinkan",
+      "text": "Akun Anda tidak punya akses ke halaman ini."
+    },
+    "404": {
+      "title": "Halaman tidak ada",
+      "text": "Alamatnya salah atau halamannya sudah dipindah."
+    },
+    "429": {
+      "title": "Terlalu sering",
+      "text": "Tunggu sebentar, lalu muat ulang halaman."
+    },
+    "500": {
+      "title": "Server bermasalah",
+      "text": "Kesalahan ini sudah dicatat. Coba lagi nanti."
+    },
+    "503": {
+      "title": "Sedang perawatan",
+      "text": "Aplikasi akan segera kembali."
+    }
+  },
+  "Format": {
+    "days": "{n, plural, other {# hari}}",
+    "hours": "{n, plural, other {# jam}}",
+    "minutes": "{n, plural, other {# menit}}",
+    "seconds": "{n, plural, other {# detik}}",
+    "unknownDevice": "Perangkat tidak dikenal",
+    "otherBrowser": "Browser lain",
+    "browserOn": "{browser} di {system}"
+  }
+}

@@ -1,27 +1,28 @@
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
+import { useTranslations } from 'use-intl';
 import { buttonClass } from '@/components/Button';
+import Link from '@/components/Link';
+import LocaleSwitcher from '@/components/LocaleSwitcher';
+import ThemeToggle from '@/components/ThemeToggle';
 import Orbit from '@/components/Orbit';
 
 const STEPS = [
   {
-    title: 'Buat route',
-    text: 'Semua alamat halaman ditulis di satu file, seperti routes/web.php di Laravel. Tambahkan route baru di bawah yang sudah ada.',
+    key: 'route',
     file: 'src/routes/web.ts',
     code: `Route.get('/tentang', () => {
   return view('tentang', { tahun: 2026 });
 });`,
   },
   {
-    title: 'Buat halamannya',
-    text: "view('tentang') membuka file ini. Data dari route diterima sebagai props. Untuk folder, pakai titik: view('admin.users') membuka admin/Users.tsx.",
+    key: 'page',
     file: 'resources/js/pages/Tentang.tsx',
     code: `export default function Tentang({ tahun }: { tahun: number }) {
   return <h1>Tentang kami, {tahun}</h1>;
 }`,
   },
   {
-    title: 'Pakai controller',
-    text: 'Kalau halaman butuh data atau logika, arahkan route ke controller. Controller memanggil service, lalu mengembalikan view(). Keduanya otomatis dikenali, tidak perlu didaftarkan di tempat lain.',
+    key: 'controller',
     file: 'src/modules/produk/produk.controller.ts',
     code: `// di src/routes/web.ts
 Route.get('/produk', [ProdukController, 'index']).name('produk.index');
@@ -37,8 +38,7 @@ export class ProdukController {
 }`,
   },
   {
-    title: 'Lindungi halaman',
-    text: 'Bungkus route dengan middleware. Pengunjung yang belum masuk dibawa ke halaman login, lalu kembali lagi.',
+    key: 'protect',
     file: 'src/routes/web.ts',
     code: `Route.middleware(['auth', 'verified']).group(() => {
   Route.get('/produk', [ProdukController, 'index']);
@@ -46,16 +46,26 @@ export class ProdukController {
 });`,
   },
   {
-    title: 'Hubungkan database',
-    text: 'Isi koneksi MySQL di .env. Buat file tabel, tambah kolomnya, lalu terapkan ke database.',
+    key: 'language',
+    file: 'lang/id.json',
+    code: `{ "Produk": { "judul": "Daftar produk" } }
+
+// di halaman React
+const t = useTranslations('Produk');
+<h1>{t('judul')}</h1>
+
+// di controller atau service
+return back().with('status', 'Produk disimpan.');`,
+  },
+  {
+    key: 'database',
     file: 'terminal',
     code: `pnpm db:generate produk
 # edit src/database/migration/produk.ts
 pnpm db:migrate`,
   },
   {
-    title: 'Ganti warna',
-    text: 'Semua warna ada di satu tempat, terpisah untuk mode terang dan gelap. Panggil dengan bg-primary, text-secondary, dan seterusnya.',
+    key: 'color',
     file: 'resources/css/app.css',
     code: `:root {
   --primary: #d00a3a;
@@ -63,8 +73,7 @@ pnpm db:migrate`,
 }`,
   },
   {
-    title: 'Atur login',
-    text: 'Cara menyimpan session, batas percobaan, Redis, email, dan login Google atau GitHub semuanya diatur dari .env.',
+    key: 'auth',
     file: '.env',
     code: `SESSION_DRIVER=database
 LOGIN_MAX_ATTEMPTS=3
@@ -72,27 +81,32 @@ LOGIN_LOCKOUT=1m
 IP_MAX_ATTEMPTS=20
 GOOGLE_CLIENT_ID=...`,
   },
-];
+] as const;
 
 export default function Home() {
+  const t = useTranslations('Home');
+  const c = useTranslations('Common');
+  const menu = useTranslations('Menu');
   const { appName, auth } = usePage().props;
 
   return (
     <>
-      <Head title="Selamat datang">
+      <Head title={t('title')}>
         <meta
           head-key="description"
           name="description"
-          content={`Halaman awal ${appName}`}
+          content={t('metaDescription', { appName })}
         />
       </Head>
 
       <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
         <span className="font-display text-sm font-semibold">{appName}</span>
         <nav className="flex items-center gap-2">
+          <ThemeToggle />
+          <LocaleSwitcher />
           {auth.user ? (
             <Link href="/dashboard" className={buttonClass('secondary')}>
-              Dashboard
+              {menu('dashboard')}
             </Link>
           ) : (
             <>
@@ -100,10 +114,10 @@ export default function Home() {
                 href="/login"
                 className="flex min-h-11 items-center px-3 text-sm font-semibold hover:text-primary"
               >
-                Masuk
+                {c('login')}
               </Link>
               <Link href="/register" className={buttonClass()}>
-                Daftar
+                {c('register')}
               </Link>
             </>
           )}
@@ -114,17 +128,22 @@ export default function Home() {
         <section className="mx-auto grid max-w-6xl items-center gap-6 overflow-hidden px-5 pt-4 pb-16 md:grid-cols-2">
           <div className="max-md:order-2">
             <h1 className="text-4xl leading-tight font-extrabold sm:text-5xl">
-              Selamat datang di <span className="text-primary">{appName}</span>
+              {t.rich('heading', {
+                appName,
+                name: (text) => <span className="text-primary">{text}</span>,
+              })}
             </h1>
             <p className="mt-5 max-w-md text-lg text-muted-foreground">
-              Aplikasi Anda sudah menyala. Halaman baru dimulai dari{' '}
-              <code className="font-mono text-base text-secondary">
-                src/routes/web.ts
-              </code>
-              , dan langkah di bawah menunjukkan sisanya.
+              {t.rich('intro', {
+                file: (text) => (
+                  <code className="font-mono text-base text-secondary">
+                    {text}
+                  </code>
+                ),
+              })}
             </p>
             <a href="#mulai" className={`${buttonClass('outline')} mt-8`}>
-              Cara membuat route
+              {t('seeSteps')}
             </a>
           </div>
           <Orbit className="mx-auto w-full max-w-md max-md:order-1 max-md:max-w-72" />
@@ -134,16 +153,18 @@ export default function Home() {
           <ol className="mx-auto max-w-6xl px-5">
             {STEPS.map((step, index) => (
               <li
-                key={step.title}
+                key={step.key}
                 className="grid gap-x-10 gap-y-5 border-b border-border py-10 last:border-0 md:grid-cols-[3rem_minmax(0,2fr)_minmax(0,3fr)]"
               >
                 <span className="font-display text-2xl font-bold text-primary tabular-nums">
                   {index + 1}
                 </span>
                 <div>
-                  <h2 className="text-xl font-semibold">{step.title}</h2>
+                  <h2 className="text-xl font-semibold">
+                    {t(`steps.${step.key}.title`)}
+                  </h2>
                   <p className="mt-2 max-w-sm text-muted-foreground">
-                    {step.text}
+                    {t(`steps.${step.key}.text`)}
                   </p>
                 </div>
                 <figure className="feather min-w-0 overflow-hidden border border-border bg-background">

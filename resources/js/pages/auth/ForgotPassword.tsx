@@ -1,33 +1,37 @@
-import { Link, useForm } from '@inertiajs/react';
-import type { SubmitEvent } from 'react';
+import { useForm } from '@inertiajs/react';
+import type { FormEvent } from 'react';
+import { useTranslations } from 'use-intl';
+import Link from '@/components/Link';
 import Button from '@/components/Button';
 import Field from '@/components/Field';
 import GuestLayout from '@/layouts/GuestLayout';
 
 export default function ForgotPassword() {
+  const t = useTranslations('ForgotPassword');
+  const c = useTranslations('Common');
   const form = useForm({ email: '' });
 
-  function submit(event: SubmitEvent) {
+  function submit(event: FormEvent) {
     event.preventDefault();
     form.post('/forgot-password');
   }
 
   return (
     <GuestLayout
-      title="Lupa password"
-      description="Tulis email akun Anda, kami kirim link untuk membuat password baru."
+      title={t('title')}
+      description={t('description')}
       footer={
         <Link
           href="/login"
           className="font-semibold text-secondary underline-offset-4 hover:underline"
         >
-          Kembali ke halaman masuk
+          {t('back')}
         </Link>
       }
     >
       <form onSubmit={submit} className="space-y-5" noValidate>
         <Field
-          label="Email"
+          label={c('email')}
           type="email"
           name="email"
           autoComplete="username"
@@ -38,7 +42,7 @@ export default function ForgotPassword() {
           error={form.errors.email}
         />
         <Button type="submit" className="w-full" disabled={form.processing}>
-          Kirim link reset
+          {t('submit')}
         </Button>
       </form>
     </GuestLayout>

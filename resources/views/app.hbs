@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang='id'>
+<html lang='{{#if page.props.locale}}{{page.props.locale.current}}{{else}}id{{/if}}'{{#if page.props.theme}} data-theme='{{page.props.theme}}'{{/if}}>
   <head>
     <meta charset='UTF-8' />
     <meta name='viewport' content='width=device-width, initial-scale=1.0' />
@@ -11,6 +11,14 @@
     <link rel='apple-touch-icon' href='{{asset "/apple-touch-icon.png"}}' />
     <link rel='manifest' href='{{asset "/site.webmanifest"}}' />
 
+    {{#with page.props.locale}}
+      <link rel='canonical' href='{{canonical}}' />
+      {{#each alternates}}
+        <link rel='alternate' hreflang='{{lang}}' href='{{href}}' />
+      {{/each}}
+      <meta property='og:url' content='{{canonical}}' />
+      <meta property='og:locale' content='{{current}}' />
+    {{/with}}
     <meta property='og:type' content='website' />
     <meta property='og:site_name' content='{{appName}}' />
     <meta property='og:title' content='{{appName}}' />

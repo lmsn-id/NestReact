@@ -1,5 +1,5 @@
 import { Route, view } from '~/support/route/index.js';
-import './settings.js';
+import './settings.js'; // route yang memakai controller
 
 /*
 |--------------------------------------------------------------------------
@@ -13,4 +13,4 @@ import './settings.js';
 
 Route.get('/', () => {
   return view('home'); // resources/js/pages/Home.tsx
-});
+}).name('home');

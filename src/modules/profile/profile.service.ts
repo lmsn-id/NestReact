@@ -8,7 +8,7 @@ import type {
   DeleteAccountDto,
   ProfileDto,
 } from '~/modules/auth/dto/auth.dto.js';
-import { request } from '~/support/route/index.js';
+import { __, request } from '~/support/route/index.js';
 
 @Injectable()
 export class ProfileService {
@@ -31,7 +31,7 @@ export class ProfileService {
 
   async update({ name, email }: ProfileDto) {
     const { user } = request().auth!;
-    let status = 'Profil sudah disimpan.';
+    let status = __('Profil sudah disimpan.');
     if (email !== user.email) await this.mailer.assertReady('email');
 
     if (name !== user.name) {
@@ -46,7 +46,10 @@ export class ProfileService {
           ...call,
         }),
       );
-      status = `Kalau ${email} bisa dipakai, link verifikasi sudah dikirim ke sana.`;
+      status = __(
+        'Kalau {email} bisa dipakai, link verifikasi sudah dikirim ke sana.',
+        { email },
+      );
     }
     this.actions.message(status);
   }

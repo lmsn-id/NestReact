@@ -10,8 +10,10 @@ import { InertiaService } from 'inertia-nestjs';
 import { forwardCookies } from '~/common/http/forward-cookies.js';
 import type { HttpContext } from '~/common/http/http-context.js';
 import { AUTH_CONFIG, type AuthConfig } from '~/config/auth.config.js';
+import { translateValues } from '~/support/i18n/translate.js';
+import { __ } from '~/support/route/index.js';
 import { currentHttp } from '~/support/route/request-context.js';
-import { MAIL_DOWN } from './auth.mailer.js';
+import { mailDown } from './auth.mailer.js';
 import { AUTH, type Auth } from './better-auth.factory.js';
 
 interface ApiErrorBody {
@@ -49,7 +51,7 @@ export class AuthActions {
 
   /** Pesan sekali tampil di halaman berikutnya */
   flash({ res }: HttpContext, status: string) {
-    this.inertia.flash(res, { status });
+    this.inertia.flash(res, translateValues({ status }));
   }
 
   /** `field` = input yang menampilkan kesalahan */
@@ -77,36 +79,39 @@ export class AuthActions {
     switch (body.code) {
       case 'TOO_MANY_ATTEMPTS':
         return {
-          [field]: body.message ?? 'Terlalu banyak percobaan.',
+          [field]: body.message ?? __('Terlalu banyak percobaan.'),
           retryAfter: String(body.retryAfter ?? 60),
         };
       case 'INVALID_EMAIL_OR_PASSWORD':
-        return { [field]: 'Email atau password tidak cocok.' };
+        return { [field]: __('Email atau password tidak cocok.') };
       case 'INVALID_PASSWORD':
-        return { [field]: 'Password saat ini salah.' };
+        return { [field]: __('Password saat ini salah.') };
       case 'SESSION_EXPIRED':
-        return { [field]: 'Demi keamanan, keluar lalu masuk lagi dulu.' };
+        return { [field]: __('Demi keamanan, keluar lalu masuk lagi dulu.') };
       case 'USER_ALREADY_EXISTS':
       case 'USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL':
-        return { email: 'Email ini sudah terdaftar.' };
+        return { email: __('Email ini sudah terdaftar.') };
       case 'PASSWORD_TOO_SHORT':
         return {
-          password: `Password minimal ${this.config.password.min} karakter.`,
+          password: __('Password minimal {min} karakter.', {
+            min: this.config.password.min,
+          }),
         };
       case 'PASSWORD_TOO_LONG':
-        return { password: 'Password maksimal 128 karakter.' };
+        return { password: __('Password maksimal 128 karakter.') };
       case 'INVALID_TOKEN':
       case 'TOKEN_EXPIRED':
         return {
-          [field]:
+          [field]: __(
             'Link sudah kedaluwarsa atau pernah dipakai. Minta link baru.',
+          ),
         };
       case 'EMAIL_ALREADY_VERIFIED':
-        return { [field]: 'Email sudah terverifikasi.' };
+        return { [field]: __('Email sudah terverifikasi.') };
       case 'MAIL_FAILED':
-        return { [field]: MAIL_DOWN };
+        return { [field]: mailDown() };
       default:
-        return { [field]: 'Permintaan tidak bisa diproses. Coba lagi.' };
+        return { [field]: __('Permintaan tidak bisa diproses. Coba lagi.') };
     }
   }
 }

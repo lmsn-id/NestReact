@@ -1,44 +1,53 @@
-const UNITS: [number, string][] = [
-  [86400, 'hari'],
-  [3600, 'jam'],
-  [60, 'menit'],
-];
+import { useLocale, useTranslations } from 'use-intl';
 
-/** 604800 -> "7 hari" */
-export function formatDuration(seconds: number) {
-  const unit = UNITS.find(([size]) => seconds >= size && seconds % size === 0);
-  return unit ? `${seconds / unit[0]} ${unit[1]}` : `${seconds} detik`;
-}
+const UNITS = [
+  [86400, 'days'],
+  [3600, 'hours'],
+  [60, 'minutes'],
+] as const;
 
-export function formatDate(value: string) {
-  return new Date(value).toLocaleString('id-ID', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  });
-}
+const BROWSERS = [
+  [/Edg\//, 'Edge'],
+  [/Firefox\//, 'Firefox'],
+  [/Chrome\//, 'Chrome'],
+  [/Safari\//, 'Safari'],
+] as const;
+const SYSTEMS = [
+  [/Android/, 'Android'],
+  [/iPhone|iPad/, 'iOS'],
+  [/Windows/, 'Windows'],
+  [/Mac OS/, 'macOS'],
+  [/Linux/, 'Linux'],
+] as const;
 
-/** Nama singkat perangkat dari user agent */
-export function deviceName(userAgent: string | null) {
-  if (!userAgent) return 'Perangkat tidak dikenal';
-  const browser = /Edg\//.test(userAgent)
-    ? 'Edge'
-    : /Firefox\//.test(userAgent)
-      ? 'Firefox'
-      : /Chrome\//.test(userAgent)
-        ? 'Chrome'
-        : /Safari\//.test(userAgent)
-          ? 'Safari'
-          : 'Browser lain';
-  const system = /Android/.test(userAgent)
-    ? 'Android'
-    : /iPhone|iPad/.test(userAgent)
-      ? 'iOS'
-      : /Windows/.test(userAgent)
-        ? 'Windows'
-        : /Mac OS/.test(userAgent)
-          ? 'macOS'
-          : /Linux/.test(userAgent)
-            ? 'Linux'
-            : null;
-  return system ? `${browser} di ${system}` : browser;
+/** Tanggal, durasi, dan nama perangkat dalam bahasa yang sedang dipakai */
+export function useFormat() {
+  const t = useTranslations('Format');
+  const locale = useLocale();
+
+  return {
+    /** 604800 -> "7 hari" */
+    duration(seconds: number) {
+      const unit = UNITS.find(
+        ([size]) => seconds >= size && seconds % size === 0,
+      );
+      return unit
+        ? t(unit[1], { n: seconds / unit[0] })
+        : t('seconds', { n: seconds });
+    },
+    date: (value: string) =>
+      new Date(value).toLocaleString(locale, {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      }),
+    /** Nama singkat perangkat dari user agent */
+    device(userAgent: string | null) {
+      if (!userAgent) return t('unknownDevice');
+      const find = (list: typeof BROWSERS | typeof SYSTEMS) =>
+        list.find(([pattern]) => pattern.test(userAgent))?.[1];
+      const browser = find(BROWSERS) ?? t('otherBrowser');
+      const system = find(SYSTEMS);
+      return system ? t('browserOn', { browser, system }) : browser;
+    },
+  };
 }

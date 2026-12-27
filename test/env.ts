@@ -6,6 +6,8 @@ Object.assign(process.env, {
   DB_DATABASE: process.env.DB_TEST_DATABASE || 'lazer_test',
   APP_URL: 'http://localhost:3000',
   AUTH_SECRET: 'hanya-untuk-tes-hanya-untuk-tes-hanya-untuk-tes',
+  APP_LOCALES: 'id,en',
+  APP_LOCALE: 'id',
   SESSION_DRIVER: 'database',
   RATE_LIMIT_STORE: 'memory',
   LOGIN_MAX_ATTEMPTS: '3',

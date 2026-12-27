@@ -8,6 +8,7 @@ import {
 import { APIError, getSessionFromCtx, isAPIError } from 'better-auth/api';
 import { createHash } from 'node:crypto';
 
+import { __ } from '~/support/route/index.js';
 import { CLIENT_IP_HEADER } from '~/common/http/client-ip.js';
 import {
   AUTH_CONFIG,
@@ -101,7 +102,9 @@ export class ThrottleHook {
     if (!allowed) {
       throw new APIError('TOO_MANY_REQUESTS', {
         code: 'TOO_MANY_ATTEMPTS',
-        message: `Terlalu banyak percobaan. Coba lagi dalam ${retryAfter} detik.`,
+        message: __('Terlalu banyak percobaan. Coba lagi dalam {n} detik.', {
+          n: retryAfter,
+        }),
         retryAfter,
       });
     }

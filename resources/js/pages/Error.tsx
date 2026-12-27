@@ -1,21 +1,20 @@
-import { Link } from '@inertiajs/react';
+import { useTranslations } from 'use-intl';
 import { buttonClass } from '@/components/Button';
+import Link from '@/components/Link';
 import GuestLayout from '@/layouts/GuestLayout';
 
-const MESSAGES: Record<number, [string, string]> = {
-  403: ['Tidak diizinkan', 'Akun Anda tidak punya akses ke halaman ini.'],
-  404: ['Halaman tidak ada', 'Alamatnya salah atau halamannya sudah dipindah.'],
-  429: ['Terlalu sering', 'Tunggu sebentar, lalu muat ulang halaman.'],
-  500: ['Server bermasalah', 'Kesalahan ini sudah dicatat. Coba lagi nanti.'],
-  503: ['Sedang perawatan', 'Aplikasi akan segera kembali.'],
-};
+const KNOWN = ['403', '404', '429', '500', '503'];
 
 export default function Error({ status }: { status: number }) {
-  const [title, description] = MESSAGES[status] ?? MESSAGES[500];
+  const t = useTranslations('Error');
+  const key = KNOWN.includes(String(status)) ? String(status) : '500';
   return (
-    <GuestLayout title={title} description={`${description} (${status})`}>
+    <GuestLayout
+      title={t(`${key}.title`)}
+      description={`${t(`${key}.text`)} (${status})`}
+    >
       <Link href="/" className={buttonClass()}>
-        Ke halaman awal
+        {t('home')}
       </Link>
     </GuestLayout>
   );

@@ -51,6 +51,46 @@ Semua bentuk yang didukung dan bedanya dengan Laravel: `src/routes/README.md`.
 `pnpm route:list` menampilkan daftarnya. Halaman login, daftar, reset password, dan
 verifikasi email sengaja tidak ada di sana; semuanya di `src/modules/auth`.
 
+## Bahasa
+
+Tulis bahasa Indonesia saja. Selama `pnpm dev` menyala, bahasa lain di `APP_LOCALES`
+dibuat otomatis setiap kali teks berubah. Tanpa `pnpm dev`: `pnpm i18n`.
+
+| Teks | Ditulis di | Hasilnya |
+| --- | --- | --- |
+| Halaman React | `lang/id.json`, dipanggil `useTranslations()` | `lang/en.json` |
+| Pesan NestJS | langsung di kode | `lang/server/en.json` |
+
+```tsx
+const t = useTranslations('Produk');
+<h1>{t('judul')}</h1>
+```
+
+Pesan NestJS yang dikenali sendiri: `message:` di DTO, `.with('status', '...')`,
+`.withErrors({ ... })`, `abort(403, '...')`, dan `new NotFoundException('...')`. Di tempat
+lain, atau kalau ada nilai yang berubah, pakai `__()` seperti di Laravel:
+
+```ts
+import { __ } from '~/support/route/index.js';
+__('Stok {nama} tinggal {n}.', { nama, n });
+```
+
+Hasil terjemahan boleh diperbaiki langsung di file hasilnya dan tidak akan ditimpa,
+selama teks Indonesianya tidak berubah. Simpan folder `lang` di Git: server produksi
+tidak menerjemahkan apa pun.
+
+Alamat tiap bahasa otomatis untuk semua route: `/tentang` (bahasa utama) dan
+`/en/tentang`. Pakai `<Link>` dari `@/components/Link` supaya bahasanya terjaga.
+Pilihan bahasa: `components/LocaleSwitcher.tsx`, benderanya di `components/Flag.tsx`.
+
+## SEO
+
+- Halaman untuk pengunjung yang belum login dikirim sudah berisi teks (SSR), aktif
+  sendiri setelah `pnpm build`. Saat `pnpm dev` SSR mati.
+- `canonical` dan `hreflang` dibuat otomatis di setiap halaman.
+- `/sitemap.xml` berisi semua route GET tanpa middleware dan tanpa `{parameter}`.
+- Judul dan deskripsi: `<Head title={t('title')}>`, contohnya di `pages/Home.tsx`.
+
 ## Controller dan service
 
 Controller hanya menerima permintaan, memanggil service, lalu mengembalikan `view()`

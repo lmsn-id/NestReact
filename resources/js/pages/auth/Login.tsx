@@ -1,5 +1,7 @@
-import { Link, useForm } from '@inertiajs/react';
+import { useForm } from '@inertiajs/react';
 import type { SubmitEvent } from 'react';
+import { useTranslations } from 'use-intl';
+import Link from '@/components/Link';
 import Button from '@/components/Button';
 import Field from '@/components/Field';
 import SocialLogin from '@/components/SocialLogin';
@@ -7,6 +9,8 @@ import GuestLayout from '@/layouts/GuestLayout';
 import { useLockout } from '@/lib/useLockout';
 
 export default function Login({ oauthError }: { oauthError: string | null }) {
+  const t = useTranslations('Login');
+  const c = useTranslations('Common');
   const form = useForm({ email: '', password: '', remember: false });
   const lockout = useLockout();
 
@@ -14,18 +18,19 @@ export default function Login({ oauthError }: { oauthError: string | null }) {
     event.preventDefault();
     form.post('/login', { onFinish: () => form.reset('password') });
   }
+
   return (
     <GuestLayout
-      title="Masuk"
-      description="Lanjutkan ke dashboard Anda."
+      title={c('login')}
+      description={t('description')}
       footer={
         <>
-          Belum punya akun?{' '}
+          {t('noAccount')}{' '}
           <Link
             href="/register"
             className="font-semibold text-secondary underline-offset-4 hover:underline"
           >
-            Daftar
+            {c('register')}
           </Link>
         </>
       }
@@ -37,7 +42,7 @@ export default function Login({ oauthError }: { oauthError: string | null }) {
       )}
       <form onSubmit={submit} className="space-y-5" noValidate>
         <Field
-          label="Email"
+          label={c('email')}
           type="email"
           name="email"
           autoComplete="username"
@@ -48,12 +53,12 @@ export default function Login({ oauthError }: { oauthError: string | null }) {
           error={lockout ? undefined : form.errors.email}
         />
         <Field
-          label="Password"
+          label={c('password')}
           type="password"
           name="password"
           autoComplete="current-password"
-          showPassword
           required
+          showPassword
           value={form.data.password}
           onChange={(e) => form.setData('password', e.target.value)}
           error={form.errors.password}
@@ -67,18 +72,18 @@ export default function Login({ oauthError }: { oauthError: string | null }) {
               checked={form.data.remember}
               onChange={(e) => form.setData('remember', e.target.checked)}
             />
-            Ingat saya
+            {t('remember')}
           </label>
           <Link
             href="/forgot-password"
             className="font-medium text-secondary underline-offset-4 hover:underline"
           >
-            Lupa password?
+            {t('forgot')}
           </Link>
         </div>
         {lockout > 0 && (
           <p role="alert" className="text-sm text-danger">
-            Terlalu banyak percobaan gagal. Login dikunci sementara.
+            {t('locked')}
           </p>
         )}
         <Button
@@ -86,7 +91,7 @@ export default function Login({ oauthError }: { oauthError: string | null }) {
           className="w-full tabular-nums"
           disabled={form.processing || lockout > 0}
         >
-          {lockout > 0 ? `Coba lagi dalam ${lockout} detik` : 'Masuk'}
+          {lockout > 0 ? t('retryIn', { seconds: lockout }) : c('login')}
         </Button>
       </form>
       <SocialLogin />

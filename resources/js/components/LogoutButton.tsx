@@ -1,7 +1,10 @@
-import { Link, router } from '@inertiajs/react';
+import { router } from '@inertiajs/react';
+import { useTranslations } from 'use-intl';
+import Link from './Link';
 
 /** Setelah keluar, riwayat dihapus supaya tombol Back tidak membuka halaman lama */
 export default function LogoutButton({ className }: { className?: string }) {
+  const t = useTranslations('Common');
   return (
     <Link
       href="/logout"
@@ -10,7 +13,7 @@ export default function LogoutButton({ className }: { className?: string }) {
       className={className}
       onSuccess={() => router.clearHistory()}
     >
-      Keluar
+      {t('logout')}
     </Link>
   );
 }

@@ -1,4 +1,5 @@
 import { usePage } from '@inertiajs/react';
+import { useTranslations } from 'use-intl';
 import { buttonClass } from './Button';
 
 const PROVIDERS = {
@@ -11,13 +12,14 @@ const PROVIDERS = {
  * di .env, dan tidak menampilkan apa pun kalau kosong.
  */
 export default function SocialLogin() {
+  const t = useTranslations('Common');
   const { oauth } = usePage().props;
   if (oauth.length === 0) return null;
 
   return (
     <div className="mt-6">
       <p className="mb-4 flex items-center gap-3 text-sm text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
-        atau
+        {t('or')}
       </p>
       <div className="flex gap-3">
         {oauth.map((name) => {
@@ -32,7 +34,7 @@ export default function SocialLogin() {
             >
               <button
                 type="submit"
-                aria-label={`Masuk dengan ${label}`}
+                aria-label={t('loginWith', { provider: label })}
                 className={`${buttonClass('outline')} w-full gap-2.5`}
               >
                 <Icon />

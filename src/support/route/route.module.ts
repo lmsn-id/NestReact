@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 
+import { SeoController } from '~/support/seo/seo.js';
 import { compile } from './compiler.js';
 import { Container } from './container.js';
 import { routes } from './registry.js';
@@ -21,7 +22,10 @@ export class RouteModule implements OnApplicationBootstrap {
 
   static register(): DynamicModule {
     assertReachable(routes);
-    return { module: RouteModule, controllers: compile(routes) };
+    return {
+      module: RouteModule,
+      controllers: [SeoController, ...compile(routes)],
+    };
   }
 
   /** Controller yang salah ketahuan saat menyala, bukan saat halamannya dibuka. */

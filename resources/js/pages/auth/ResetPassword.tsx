@@ -1,10 +1,14 @@
-import { Link, useForm, usePage } from '@inertiajs/react';
+import { useForm, usePage } from '@inertiajs/react';
 import type { SubmitEvent } from 'react';
+import { useTranslations } from 'use-intl';
+import Link from '@/components/Link';
 import Button from '@/components/Button';
 import Field from '@/components/Field';
 import GuestLayout from '@/layouts/GuestLayout';
 
 export default function ResetPassword({ token }: { token: string }) {
+  const t = useTranslations('ResetPassword');
+  const c = useTranslations('Common');
   const { minPassword } = usePage().props;
   const form = useForm({ token, password: '', passwordConfirmation: '' });
 
@@ -17,14 +21,14 @@ export default function ResetPassword({ token }: { token: string }) {
 
   return (
     <GuestLayout
-      title="Password baru"
-      description="Semua perangkat yang masih masuk akan dikeluarkan."
+      title={c('newPassword')}
+      description={t('description')}
       footer={
         <Link
           href="/forgot-password"
           className="font-semibold text-secondary underline-offset-4 hover:underline"
         >
-          Minta link baru
+          {t('newLink')}
         </Link>
       }
     >
@@ -35,19 +39,19 @@ export default function ResetPassword({ token }: { token: string }) {
           </p>
         )}
         <Field
-          label="Password baru"
+          label={c('newPassword')}
           type="password"
           name="password"
           autoComplete="new-password"
           autoFocus
           required
-          hint={`Minimal ${minPassword} karakter`}
+          hint={c('minPassword', { min: minPassword })}
           value={form.data.password}
           onChange={(e) => form.setData('password', e.target.value)}
           error={form.errors.password}
         />
         <Field
-          label="Ulangi password baru"
+          label={c('repeatNewPassword')}
           type="password"
           name="passwordConfirmation"
           autoComplete="new-password"
@@ -57,7 +61,7 @@ export default function ResetPassword({ token }: { token: string }) {
           error={form.errors.passwordConfirmation}
         />
         <Button type="submit" className="w-full" disabled={form.processing}>
-          Simpan password
+          {t('submit')}
         </Button>
       </form>
     </GuestLayout>

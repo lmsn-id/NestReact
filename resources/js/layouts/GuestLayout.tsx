@@ -1,7 +1,10 @@
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
+import Link from '@/components/Link';
+import LocaleSwitcher from '@/components/LocaleSwitcher';
 import Orbit from '@/components/Orbit';
 import Status from '@/components/Status';
+import ThemeToggle from '@/components/ThemeToggle';
 
 interface GuestLayoutProps {
   title: string;
@@ -24,13 +27,19 @@ export default function GuestLayout({
       <Head title={title} />
 
       <main className="flex flex-col px-5 py-6 sm:px-10">
-        <Link
-          href="/"
-          className="flex items-center gap-2.5 self-start font-display text-sm font-semibold"
-        >
-          <img src="/logo.webp" alt="" className="h-9 w-auto" />
-          {appName}
-        </Link>
+        <div className="flex items-center justify-between gap-4">
+          <Link
+            href="/"
+            className="flex items-center gap-2.5 font-display text-sm font-semibold"
+          >
+            <img src="/logo.webp" alt="" className="h-9 w-auto" />
+            {appName}
+          </Link>
+          <div className="flex items-center">
+            <ThemeToggle />
+            <LocaleSwitcher />
+          </div>
+        </div>
 
         <div className="mx-auto my-auto w-full max-w-sm py-10">
           <h1 className="text-3xl font-bold">{title}</h1>

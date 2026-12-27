@@ -1,10 +1,13 @@
-import { Link, useForm, usePage } from '@inertiajs/react';
+import { useForm, usePage } from '@inertiajs/react';
 import type { SubmitEvent } from 'react';
+import { useTranslations } from 'use-intl';
+import Link from '@/components/Link';
 import Button, { buttonClass } from '@/components/Button';
 import LogoutButton from '@/components/LogoutButton';
 import GuestLayout from '@/layouts/GuestLayout';
 
 export default function VerifyEmail() {
+  const t = useTranslations('VerifyEmail');
   const { auth, errors } = usePage().props;
   const form = useForm({});
 
@@ -15,16 +18,16 @@ export default function VerifyEmail() {
 
   return (
     <GuestLayout
-      title="Periksa email Anda"
-      description={`Buka link verifikasi yang kami kirim ke ${auth.user?.email ?? 'email Anda'}. Belum ada? Periksa folder spam atau kirim ulang.`}
+      title={t('title')}
+      description={t('description', { email: auth.user?.email ?? '' })}
       footer={
         <>
-          Salah tulis email?{' '}
+          {t('wrongEmail')}{' '}
           <Link
             href="/profile"
             className="font-semibold text-secondary underline-offset-4 hover:underline"
           >
-            Ganti di profil
+            {t('changeEmail')}
           </Link>
         </>
       }
@@ -36,7 +39,7 @@ export default function VerifyEmail() {
           </p>
         )}
         <Button type="submit" className="w-full" disabled={form.processing}>
-          Kirim ulang link
+          {t('resend')}
         </Button>
         <LogoutButton className={`${buttonClass('outline')} w-full`} />
       </form>

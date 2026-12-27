@@ -6,6 +6,8 @@ declare global {
     interface Request {
       /** diisi SessionMiddleware; null kalau belum login */
       auth: AuthSession | null;
+      /** diisi localeMiddleware, misalnya 'id' */
+      locale: string;
     }
   }
 }

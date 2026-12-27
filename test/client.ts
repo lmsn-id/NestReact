@@ -25,7 +25,7 @@ export function browser(app: NestExpressApplication, ip = freshIp()) {
   /** isi halaman: { component, props, flash } */
   const page = async (path: string) => {
     const { text } = await send('get', path);
-    const json = /data-page='app'>(.*?)<\/script>/s.exec(text)?.[1];
+    const json = /data-page=["']app["'][^>]*>(.*?)<\/script>/s.exec(text)?.[1];
     return JSON.parse(json ?? 'null') as {
       component: string;
       props: Record<string, any>;
