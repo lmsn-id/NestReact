@@ -1,5 +1,5 @@
 import { Link, useForm, usePage } from '@inertiajs/react';
-import type { FormEvent } from 'react';
+import type { SubmitEvent } from 'react';
 import Button, { buttonClass } from '@/components/Button';
 import LogoutButton from '@/components/LogoutButton';
 import GuestLayout from '@/layouts/GuestLayout';
@@ -8,7 +8,7 @@ export default function VerifyEmail() {
   const { auth, errors } = usePage().props;
   const form = useForm({});
 
-  function submit(event: FormEvent) {
+  function submit(event: SubmitEvent) {
     event.preventDefault();
     form.post('/verify-email');
   }

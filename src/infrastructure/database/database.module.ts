@@ -1,24 +1,19 @@
 import { Global, Inject, Module, OnApplicationShutdown } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { sql } from 'drizzle-orm';
+import { drizzle } from 'drizzle-orm/mysql2';
 
 import { databaseConfig } from './database.config.js';
-import { createDatabase } from './database.factory.js';
 import { DATABASE, type Database } from './database.types.js';
 
 async function connect(): Promise<Database> {
-  const config = databaseConfig();
-  if (config.connection !== 'mysql') {
-    throw new Error(
-      `DB_CONNECTION=${config.connection}, tetapi tabel di src/database/migration dibuat untuk mysql`,
-    );
-  }
-  const db = await createDatabase(config);
+  const connection = databaseConfig();
+  const db = drizzle({ connection });
   try {
     await db.execute(sql`select 1`);
   } catch (error) {
     throw new Error(
-      `Tidak bisa terhubung ke database "${config.server.database}". Periksa DB_* di .env, lalu jalankan: pnpm db:migrate`,
+      `Tidak bisa terhubung ke database "${connection.database}". Periksa DB_* di .env, lalu jalankan: pnpm db:migrate`,
       { cause: error },
     );
   }

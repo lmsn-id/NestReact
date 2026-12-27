@@ -3,6 +3,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { HttpContext } from '~/common/http/http-context.js';
 import { AUTH_CONFIG, type AuthConfig } from '~/config/auth.config.js';
 import { AuthActions } from '~/modules/auth/auth.actions.js';
+import { AuthMailer } from '~/modules/auth/auth.mailer.js';
 import type {
   ChangePasswordDto,
   DeleteAccountDto,
@@ -13,6 +14,7 @@ import type {
 export class ProfileService {
   constructor(
     private readonly actions: AuthActions,
+    private readonly mailer: AuthMailer,
     @Inject(AUTH_CONFIG) private readonly config: AuthConfig,
   ) {}
 
@@ -30,6 +32,7 @@ export class ProfileService {
   async update({ name, email }: ProfileDto, http: HttpContext) {
     const { user } = http.req.auth!;
     let status = 'Profil sudah disimpan.';
+    if (email !== user.email) await this.mailer.assertReady('email');
 
     if (name !== user.name) {
       await this.actions.run(http, 'name', (api, call) =>

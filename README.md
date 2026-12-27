@@ -21,9 +21,11 @@ Dengan `MAIL_DRIVER=log`, email (link verifikasi dan reset) tampil di terminal.
 | Ingin mengubah | Buka |
 | --- | --- |
 | Warna terang dan gelap | `resources/css/app.css` |
+| **Route (alamat halaman)** | `src/routes/web.ts` |
 | Halaman | `resources/js/pages` |
 | Kerangka halaman | `resources/js/layouts` |
-| Route dan logika | `src/modules/<fitur>` |
+| Controller dan logika | `src/modules/<fitur>` |
+| Nama middleware | `src/bootstrap/middleware.ts` |
 | Tabel | `src/database/migration`, lalu `pnpm db:migrate` |
 | Arti setiap pengaturan `.env` | `src/config` |
 | Isi email | `src/modules/auth/auth.mailer.ts` |
@@ -35,10 +37,27 @@ Dengan `MAIL_DRIVER=log`, email (link verifikasi dan reset) tampil di terminal.
 
 Di folder `src/database/migration` tetap pakai `./`, karena dibaca drizzle-kit.
 
+## Route
+
+Ditulis di `src/routes/web.ts` dengan gaya `routes/web.php` Laravel:
+
+```ts
+Route.get('/', () => {
+  return view('home'); // resources/js/pages/Home.tsx
+});
+```
+
+Semua bentuk yang didukung dan bedanya dengan Laravel: `src/routes/README.md`.
+`pnpm route:list` menampilkan daftarnya. Halaman login, daftar, reset password, dan
+verifikasi email sengaja tidak ada di sana; semuanya di `src/modules/auth`.
+
 ## Controller dan service
 
-Controller hanya menerima permintaan dan memanggil service. Semua logika ada di
-`*.service.ts`. Kalau service butuh cookie atau session, teruskan `@Http()`.
+Controller hanya menerima permintaan, memanggil service, lalu mengembalikan `view()`
+atau `redirect()`. Semua logika ada di
+`*.service.ts`. Keduanya otomatis dikenali dari `web.ts`,
+tanpa file module dan tanpa mengubah `src/app.module.ts`. Module hanya dibutuhkan untuk
+service yang memakai `onModuleInit` atau sejenisnya. Kalau service butuh cookie atau session, teruskan `@Http()`.
 
 ## Struktur auth
 
@@ -110,25 +129,29 @@ pnpm db:deploy
 NODE_ENV=production pnpm start:prod
 ```
 
-## Memakai di controller
+## Tes
 
-```ts
-@Controller('produk')
-@RequireVerified()
-export class ProdukController {
-  constructor(private readonly produkService: ProdukService) {}
-
-  @Get()
-  @Inertia('Produk')
-  index(@Http() http: HttpContext) {
-    return this.produkService.milik(http.req.auth!.user);
-  }
-}
+```bash
+pnpm test             # cepat, tanpa database
+pnpm test:e2e:setup   # sekali saja: membuat database lazer_test
+pnpm test:e2e         # daftar, login, reset, profil, route
 ```
+
+`release.yml` menjalankan keduanya. Kalau ada yang gagal, release tidak dibuat.
+
+## Batas percobaan
+
+| Pengaturan | Membatasi |
+| --- | --- |
+| `LOGIN_MAX_ATTEMPTS` | password salah per email + IP |
+| `EMAIL_MAX_ATTEMPTS` | kirim email per email + IP, dan pendaftaran per IP |
+| `IP_MAX_ATTEMPTS` | login per IP lintas email; kirim email per IP dan per email |
 
 ## Sebelum online
 
 - `APP_URL` memakai `https://` supaya cookie otomatis `Secure`.
 - Di belakang nginx atau Cloudflare, isi `TRUST_PROXY` dengan jumlah proxy.
   Kalau salah, semua pengunjung dianggap satu IP.
+- Situs luar baru (font, gambar, API) harus ditambahkan di
+  `src/common/http/security-headers.ts`, kalau tidak browser memblokirnya.
 - `MAIL_DRIVER=smtp`. Dengan `log`, link reset tertulis di log server.

@@ -1,5 +1,5 @@
 import { Link, useForm, usePage } from '@inertiajs/react';
-import type { FormEvent } from 'react';
+import type { SubmitEvent } from 'react';
 import Button from '@/components/Button';
 import Field from '@/components/Field';
 import SocialLogin from '@/components/SocialLogin';
@@ -14,7 +14,7 @@ export default function Register() {
     passwordConfirmation: '',
   });
 
-  function submit(event: FormEvent) {
+  function submit(event: SubmitEvent) {
     event.preventDefault();
     form.post('/register', {
       onError: () => form.reset('password', 'passwordConfirmation'),
@@ -63,6 +63,7 @@ export default function Register() {
           type="password"
           name="password"
           autoComplete="new-password"
+          showPassword
           required
           hint={`Minimal ${minPassword} karakter`}
           value={form.data.password}

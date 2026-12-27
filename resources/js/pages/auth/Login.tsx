@@ -1,5 +1,5 @@
 import { Link, useForm } from '@inertiajs/react';
-import type { FormEvent } from 'react';
+import type { SubmitEvent } from 'react';
 import Button from '@/components/Button';
 import Field from '@/components/Field';
 import SocialLogin from '@/components/SocialLogin';
@@ -10,11 +10,10 @@ export default function Login({ oauthError }: { oauthError: string | null }) {
   const form = useForm({ email: '', password: '', remember: false });
   const lockout = useLockout();
 
-  function submit(event: FormEvent) {
+  function submit(event: SubmitEvent) {
     event.preventDefault();
     form.post('/login', { onFinish: () => form.reset('password') });
   }
-
   return (
     <GuestLayout
       title="Masuk"
@@ -53,6 +52,7 @@ export default function Login({ oauthError }: { oauthError: string | null }) {
           type="password"
           name="password"
           autoComplete="current-password"
+          showPassword
           required
           value={form.data.password}
           onChange={(e) => form.setData('password', e.target.value)}

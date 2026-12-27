@@ -4,60 +4,20 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline/promises';
+import { createConnection } from 'mysql2/promise';
 import { mysqlConnection } from './mysql.mjs';
 
 const TABLE_DIR = 'src/database/migration';
-const TYPES_FILE = 'src/infrastructure/database/database.types.ts';
 
-const DRIVERS = {
-  sqlite: {
-    core: 'sqlite-core',
-    table: 'sqliteTable',
-    imports: 'integer, sqliteTable, text',
-    id: "integer('id').primaryKey({ autoIncrement: true })",
-    example: "// name: text('name').notNull(),",
-    type: ['BetterSQLite3Database', 'better-sqlite3'],
-  },
-  mysql: {
-    core: 'mysql-core',
-    table: 'mysqlTable',
-    imports: 'int, mysqlTable, varchar',
-    id: "int('id').primaryKey().autoincrement()",
-    example: "// name: varchar('name', { length: 255 }).notNull(),",
-    type: ['MySql2Database', 'mysql2'],
-  },
-  pgsql: {
-    core: 'pg-core',
-    table: 'pgTable',
-    imports: 'integer, pgTable, varchar',
-    id: "integer('id').primaryKey().generatedAlwaysAsIdentity()",
-    example: "// name: varchar('name', { length: 255 }).notNull(),",
-    type: ['NodePgDatabase', 'node-postgres'],
-  },
-};
+const OUT_DIR = 'drizzle/mysql';
 
-const connection = process.env.DB_CONNECTION;
-if (!Object.hasOwn(DRIVERS, connection ?? '')) {
-  fail('DB_CONNECTION di .env harus sqlite, mysql, atau pgsql.');
+if (process.env.DB_CONNECTION !== 'mysql') {
+  fail('DB_CONNECTION di .env harus mysql.');
 }
-const driver = DRIVERS[connection];
-const OUT_DIR = `drizzle/${connection}`;
 
 function fail(message) {
   console.error(message);
   process.exit(1);
-}
-
-// tipe `Database` mengikuti driver yang dipilih di .env
-function syncTypes() {
-  const [type, path] = driver.type;
-  writeFileSync(
-    TYPES_FILE,
-    `// dibuat otomatis oleh scripts/database.mjs, jangan diedit\n` +
-      `import type { ${type} } from 'drizzle-orm/${path}';\n\n` +
-      `export type Database = ${type};\n` +
-      `export const DATABASE = Symbol('DATABASE');\n`,
-  );
 }
 
 function generate(name) {
@@ -71,13 +31,13 @@ function generate(name) {
   mkdirSync(TABLE_DIR, { recursive: true });
   writeFileSync(
     file,
-    `import { ${driver.imports} } from 'drizzle-orm/${driver.core}';\n\n` +
-      `export const ${variable} = ${driver.table}('${name}', {\n` +
-      `  id: ${driver.id},\n` +
-      `  ${driver.example}\n` +
+    `import { int, mysqlTable, varchar } from 'drizzle-orm/mysql-core';\n\n` +
+      `export const ${variable} = mysqlTable('${name}', {\n` +
+      `  id: int('id').primaryKey().autoincrement(),\n` +
+      `  // name: varchar('name', { length: 255 }).notNull(),\n` +
       `});\n`,
   );
-  console.log(`dibuat ${file} (${connection})`);
+  console.log(`dibuat ${file}`);
 }
 
 function drizzleKit(command) {
@@ -93,44 +53,22 @@ const sqlFiles = () =>
 
 // seperti Laravel: tawarkan membuat database kalau belum ada
 async function ensureDatabase() {
-  if (connection === 'sqlite') return; // file sqlite dibuat otomatis
-
   const name = process.env.DB_DATABASE ?? '';
   if (!/^[A-Za-z0-9_-]+$/.test(name)) {
     fail('DB_DATABASE kosong atau berisi karakter yang tidak didukung.');
   }
-  const server = {
-    host: process.env.DB_HOST || '127.0.0.1',
-    port: Number(process.env.DB_PORT || (connection === 'mysql' ? 3306 : 5432)),
-    user: process.env.DB_USERNAME,
-    password: process.env.DB_PASSWORD || undefined,
-  };
 
   let client;
   try {
-    if (connection === 'mysql') {
-      const mysql = await import('mysql2/promise');
-      client = await mysql.createConnection(mysqlConnection());
-      const [rows] = await client.query(
-        'SELECT 1 FROM information_schema.schemata WHERE schema_name = ?',
-        [name],
-      );
-      if (rows.length) return;
-      if (await confirm(`Database "${name}" belum ada. Buat sekarang? (y/N) `)) {
-        await client.query(`CREATE DATABASE \`${name}\` CHARACTER SET utf8mb4`);
-        return console.log(`database ${name} dibuat`);
-      }
-    } else {
-      const { default: pg } = await import('pg');
-      // konek ke database bawaan "postgres" untuk mengecek
-      client = new pg.Client({ ...server, database: 'postgres' });
-      await client.connect();
-      const { rowCount } = await client.query('SELECT 1 FROM pg_database WHERE datname = $1', [name]);
-      if (rowCount) return;
-      if (await confirm(`Database "${name}" belum ada. Buat sekarang? (y/N) `)) {
-        await client.query(`CREATE DATABASE "${name}"`);
-        return console.log(`database ${name} dibuat`);
-      }
+    client = await createConnection(mysqlConnection());
+    const [rows] = await client.query(
+      'SELECT 1 FROM information_schema.schemata WHERE schema_name = ?',
+      [name],
+    );
+    if (rows.length) return;
+    if (await confirm(`Database "${name}" belum ada. Buat sekarang? (y/N) `)) {
+      await client.query(`CREATE DATABASE \`${name}\` CHARACTER SET utf8mb4`);
+      return console.log(`database ${name} dibuat`);
     }
     fail('Dibatalkan. Database tidak dibuat.');
   } catch (error) {
@@ -149,14 +87,6 @@ async function confirm(question) {
 
 async function migrate() {
   await ensureDatabase();
-
-  const wrong = readdirSync(TABLE_DIR)
-    .filter((f) => f.endsWith('.ts'))
-    .filter((f) => {
-      const code = readFileSync(join(TABLE_DIR, f), 'utf8');
-      return Object.values(DRIVERS).some((d) => d !== driver && code.includes(`drizzle-orm/${d.core}`));
-    });
-  if (wrong.length) fail(`File ini bukan untuk ${connection}: ${wrong.join(', ')}`);
 
   // simpan kondisi lama supaya bisa dibatalkan
   const backup = mkdtempSync(join(tmpdir(), 'migrate-'));
@@ -190,19 +120,14 @@ async function migrate() {
     }
   }
 
-  const applied =
-    connection === 'mysql'
-      ? spawnSync('node', ['scripts/deploy.mjs'], { stdio: 'inherit' }).status === 0
-      : drizzleKit('migrate');
-  if (!applied) fail('Migrasi gagal.');
+  const applied = spawnSync('node', ['scripts/deploy.mjs'], { stdio: 'inherit' });
+  if (applied.status !== 0) fail('Migrasi gagal.');
 }
 
 const [command, name] = process.argv.slice(2);
 if (command === 'generate') {
-  syncTypes();
   generate(name);
 } else if (command === 'migrate') {
-  syncTypes();
   await migrate();
 } else {
   fail('Perintah: pnpm db:generate <tabel> | pnpm db:migrate');

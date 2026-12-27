@@ -1,5 +1,5 @@
 import { Link, useForm } from '@inertiajs/react';
-import type { FormEvent } from 'react';
+import type { SubmitEvent } from 'react';
 import Button from '@/components/Button';
 import Field from '@/components/Field';
 import GuestLayout from '@/layouts/GuestLayout';
@@ -7,7 +7,7 @@ import GuestLayout from '@/layouts/GuestLayout';
 export default function ForgotPassword() {
   const form = useForm({ email: '' });
 
-  function submit(event: FormEvent) {
+  function submit(event: SubmitEvent) {
     event.preventDefault();
     form.post('/forgot-password');
   }

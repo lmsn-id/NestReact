@@ -77,7 +77,7 @@ import { VerifyEmailService } from './services/verify-email.service.js';
       ) => createAuth({ config, db, redis, limiter, mailer }),
     },
   ],
-  exports: [AUTH, AUTH_CONFIG, RATE_LIMIT_STORE],
+  exports: [AUTH, AUTH_CONFIG, RATE_LIMIT_STORE, AuthMailer],
 })
 class AuthCoreModule {}
 

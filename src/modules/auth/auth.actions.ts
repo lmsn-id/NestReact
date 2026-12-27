@@ -10,6 +10,7 @@ import { InertiaService } from 'inertia-nestjs';
 import { forwardCookies } from '~/common/http/forward-cookies.js';
 import type { HttpContext } from '~/common/http/http-context.js';
 import { AUTH_CONFIG, type AuthConfig } from '~/config/auth.config.js';
+import { MAIL_DOWN } from './auth.mailer.js';
 import { AUTH, type Auth } from './better-auth.factory.js';
 
 interface ApiErrorBody {
@@ -90,9 +91,7 @@ export class AuthActions {
       case 'EMAIL_ALREADY_VERIFIED':
         return { [field]: 'Email sudah terverifikasi.' };
       case 'MAIL_FAILED':
-        return {
-          [field]: 'Email belum bisa dikirim. Coba lagi beberapa menit lagi.',
-        };
+        return { [field]: MAIL_DOWN };
       default:
         return { [field]: 'Permintaan tidak bisa diproses. Coba lagi.' };
     }

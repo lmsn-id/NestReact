@@ -1,6 +1,7 @@
 import { bool, duration, int, oneOf, text } from './env.js';
 
 export const AUTH_CONFIG = Symbol('AUTH_CONFIG');
+export const MAX_PASSWORD = 128;
 
 /** Dua-duanya kosong = provider mati dan tombolnya tidak muncul. */
 function oauthProvider(env: NodeJS.ProcessEnv, name: string) {
@@ -84,6 +85,11 @@ export function authConfig(env: NodeJS.ProcessEnv = process.env) {
       email: {
         max: int(env, 'EMAIL_MAX_ATTEMPTS', 3),
         lockout: duration(env, 'EMAIL_LOCKOUT', '1m'),
+      },
+      /** batas lebar per IP dan per email, lintas akun */
+      wide: {
+        max: int(env, 'IP_MAX_ATTEMPTS', 20),
+        window: duration(env, 'IP_WINDOW', '1m'),
       },
       api: {
         max: int(env, 'API_RATE_LIMIT_MAX', 60),

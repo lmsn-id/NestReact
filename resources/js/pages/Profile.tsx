@@ -1,5 +1,5 @@
 import { useForm, usePage } from '@inertiajs/react';
-import type { FormEvent, ReactNode } from 'react';
+import type { SubmitEvent, ReactNode } from 'react';
 import Button from '@/components/Button';
 import Field from '@/components/Field';
 import AppLayout from '@/layouts/AppLayout';
@@ -30,7 +30,7 @@ function ProfileForm() {
   const user = usePage().props.auth.user!;
   const form = useForm({ name: user.name, email: user.email });
 
-  function submit(event: FormEvent) {
+  function submit(event: SubmitEvent) {
     event.preventDefault();
     form.patch('/profile', { preserveScroll: true });
   }
@@ -76,7 +76,7 @@ function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
     passwordConfirmation: '',
   });
 
-  function submit(event: FormEvent) {
+  function submit(event: SubmitEvent) {
     event.preventDefault();
     form.put('/profile/password', {
       preserveScroll: true,
@@ -129,7 +129,7 @@ function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
 function DeleteForm({ hasPassword }: { hasPassword: boolean }) {
   const form = useForm({ deletePassword: '' });
 
-  function submit(event: FormEvent) {
+  function submit(event: SubmitEvent) {
     event.preventDefault();
     if (!window.confirm('Hapus akun ini selamanya?')) return;
     form.delete('/profile', {

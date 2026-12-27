@@ -3,7 +3,7 @@ import { Logger } from '@nestjs/common';
 import { betterAuth } from 'better-auth';
 
 import { CLIENT_IP_HEADER } from '~/common/http/client-ip.js';
-import type { AuthConfig } from '~/config/auth.config.js';
+import { type AuthConfig, MAX_PASSWORD } from '~/config/auth.config.js';
 import { account } from '~/database/migration/account.js';
 import { session } from '~/database/migration/session.js';
 import { user } from '~/database/migration/user.js';
@@ -56,7 +56,7 @@ export function createAuth({
     emailAndPassword: {
       enabled: true,
       minPasswordLength: config.password.min,
-      maxPasswordLength: 128,
+      maxPasswordLength: MAX_PASSWORD,
       resetPasswordTokenExpiresIn: config.password.resetTtl,
       revokeSessionsOnPasswordReset: true,
       sendResetPassword: ({ user, token }) => mailer.resetPassword(user, token),

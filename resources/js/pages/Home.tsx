@@ -4,12 +4,54 @@ import Orbit from '@/components/Orbit';
 
 const STEPS = [
   {
-    title: 'Ubah tampilan',
-    text: 'Halaman ini satu file React. Simpan perubahan, browser langsung ikut berubah.',
-    file: 'resources/js/pages/Home.tsx',
-    code: `<h1 className="text-4xl font-bold text-primary">
-  Halo dunia
-</h1>`,
+    title: 'Buat route',
+    text: 'Semua alamat halaman ditulis di satu file, seperti routes/web.php di Laravel. Tambahkan route baru di bawah yang sudah ada.',
+    file: 'src/routes/web.ts',
+    code: `Route.get('/tentang', () => {
+  return view('tentang', { tahun: 2026 });
+});`,
+  },
+  {
+    title: 'Buat halamannya',
+    text: "view('tentang') membuka file ini. Data dari route diterima sebagai props. Untuk folder, pakai titik: view('admin.users') membuka admin/Users.tsx.",
+    file: 'resources/js/pages/Tentang.tsx',
+    code: `export default function Tentang({ tahun }: { tahun: number }) {
+  return <h1>Tentang kami, {tahun}</h1>;
+}`,
+  },
+  {
+    title: 'Pakai controller',
+    text: 'Kalau halaman butuh data atau logika, arahkan route ke controller. Controller memanggil service, lalu mengembalikan view(). Keduanya otomatis dikenali, tidak perlu didaftarkan di tempat lain.',
+    file: 'src/modules/produk/produk.controller.ts',
+    code: `// di src/routes/web.ts
+Route.get('/produk', [ProdukController, 'index']).name('produk.index');
+
+// di controller
+@Controller()
+export class ProdukController {
+  constructor(private readonly produk: ProdukService) {}
+
+  async index() {
+    return view('produk', { daftar: await this.produk.semua() });
+  }
+}`,
+  },
+  {
+    title: 'Lindungi halaman',
+    text: 'Bungkus route dengan middleware. Pengunjung yang belum masuk dibawa ke halaman login, lalu kembali lagi.',
+    file: 'src/routes/web.ts',
+    code: `Route.middleware(['auth', 'verified']).group(() => {
+  Route.get('/produk', [ProdukController, 'index']);
+  Route.post('/produk', [ProdukController, 'store']);
+});`,
+  },
+  {
+    title: 'Hubungkan database',
+    text: 'Isi koneksi MySQL di .env. Buat file tabel, tambah kolomnya, lalu terapkan ke database.',
+    file: 'terminal',
+    code: `pnpm db:generate produk
+# edit src/database/migration/produk.ts
+pnpm db:migrate`,
   },
   {
     title: 'Ganti warna',
@@ -21,49 +63,18 @@ const STEPS = [
 }`,
   },
   {
-    title: 'Buat route',
-    text: 'Controller hanya memanggil service; logikanya di produk.service.ts. Daftarkan keduanya di module, lalu masukkan ke src/app.module.ts. "Produk" menunjuk ke resources/js/pages/Produk.tsx.',
-    file: 'src/modules/produk/produk.controller.ts',
-    code: `@Controller('produk')
-export class ProdukController {
-  constructor(private readonly produk: ProdukService) {}
-
-  @Get()
-  @Inertia('Produk')
-  index() {
-    return this.produk.daftar();
-  }
-}`,
-  },
-  {
-    title: 'Hubungkan database',
-    text: 'Isi koneksi MySQL di .env. Buat file tabel, tambah kolomnya, lalu terapkan ke database.',
-    file: 'terminal',
-    code: `pnpm db:generate produk
-# edit src/database/migration/produk.ts
-pnpm db:migrate`,
-  },
-  {
-    title: 'Lindungi halaman',
-    text: 'Tambahkan satu baris di atas controller. Pengunjung yang belum masuk dibawa ke halaman login, lalu kembali lagi.',
-    file: 'src/modules/produk/produk.controller.ts',
-    code: `@Controller('produk')
-@RequireVerified()
-export class ProdukController {}`,
-  },
-  {
     title: 'Atur login',
     text: 'Cara menyimpan session, batas percobaan, Redis, email, dan login Google atau GitHub semuanya diatur dari .env.',
     file: '.env',
-    code: `SESSION_DRIVER=jwt
-JWT_MAX_AGE=30d
+    code: `SESSION_DRIVER=database
 LOGIN_MAX_ATTEMPTS=3
 LOGIN_LOCKOUT=1m
+IP_MAX_ATTEMPTS=20
 GOOGLE_CLIENT_ID=...`,
   },
 ];
 
-export default function Home({ description }: { description: string }) {
+export default function Home() {
   const { appName, auth } = usePage().props;
 
   return (
@@ -106,11 +117,14 @@ export default function Home({ description }: { description: string }) {
               Selamat datang di <span className="text-primary">{appName}</span>
             </h1>
             <p className="mt-5 max-w-md text-lg text-muted-foreground">
-              Aplikasi Anda sudah menyala. {description} Enam langkah di bawah
-              menunjukkan di mana mengubah apa.
+              Aplikasi Anda sudah menyala. Halaman baru dimulai dari{' '}
+              <code className="font-mono text-base text-secondary">
+                src/routes/web.ts
+              </code>
+              , dan langkah di bawah menunjukkan sisanya.
             </p>
             <a href="#mulai" className={`${buttonClass('outline')} mt-8`}>
-              Lihat langkahnya
+              Cara membuat route
             </a>
           </div>
           <Orbit className="mx-auto w-full max-w-md max-md:order-1 max-md:max-w-72" />

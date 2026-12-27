@@ -12,6 +12,8 @@ export interface MailMessage {
 
 export interface MailTransport {
   send(message: MailMessage): Promise<void>;
+  /** gagal kalau server email tidak bisa dipakai */
+  verify(): Promise<void>;
 }
 
 /** Untuk development: email hanya ditulis ke terminal. */
@@ -20,6 +22,10 @@ export class LogTransport implements MailTransport {
 
   send({ to, subject, text }: MailMessage) {
     this.logger.log(`\nKepada : ${to}\nSubjek : ${subject}\n\n${text}\n`);
+    return Promise.resolve();
+  }
+
+  verify() {
     return Promise.resolve();
   }
 }
@@ -40,5 +46,9 @@ export class SmtpTransport implements MailTransport {
 
   async send(message: MailMessage) {
     await this.client.sendMail({ from: this.config.from, ...message });
+  }
+
+  async verify() {
+    await this.client.verify();
   }
 }

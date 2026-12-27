@@ -1,4 +1,9 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import {
+  Inject,
+  Injectable,
+  Logger,
+  UnprocessableEntityException,
+} from '@nestjs/common';
 import { APIError } from 'better-auth/api';
 
 import { AUTH_CONFIG, type AuthConfig } from '~/config/auth.config.js';
@@ -8,6 +13,9 @@ import type {
   MailMessage,
   MailTransport,
 } from '~/infrastructure/mail/mail.transport.js';
+
+export const MAIL_DOWN =
+  'Email belum bisa dikirim. Coba lagi beberapa menit lagi.';
 
 interface Recipient {
   name: string;
@@ -24,11 +32,30 @@ function humanize(seconds: number) {
 @Injectable()
 export class AuthMailer {
   private readonly logger = new Logger(AuthMailer.name);
+  private readyUntil = 0;
 
   constructor(
     @Inject(MAIL) private readonly mail: MailTransport,
     @Inject(AUTH_CONFIG) private readonly config: AuthConfig,
   ) {}
+
+  /**
+   * Email dikirim di latar, jadi kegagalannya tidak sampai ke pengguna. Dicek
+   * lebih dulu, sama untuk email terdaftar atau tidak, supaya tidak membocorkan.
+   */
+  async assertReady(field: string) {
+    if (Date.now() > this.readyUntil) {
+      try {
+        await this.mail.verify();
+        this.readyUntil = Date.now() + 60_000;
+      } catch (error) {
+        this.logger.error(`Server email tidak siap: ${String(error)}`);
+        throw new UnprocessableEntityException({
+          errors: { [field]: MAIL_DOWN },
+        });
+      }
+    }
+  }
 
   verifyEmail(user: Recipient, url: string) {
     return this.send({
@@ -63,6 +90,7 @@ export class AuthMailer {
     try {
       await this.mail.send(message);
     } catch (error) {
+      this.readyUntil = 0;
       this.logger.error(`Email gagal dikirim: ${String(error)}`);
       throw new APIError('BAD_REQUEST', { code: 'MAIL_FAILED' });
     }

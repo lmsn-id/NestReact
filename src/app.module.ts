@@ -15,9 +15,8 @@ import { MailModule } from './infrastructure/mail/mail.module.js';
 import { RedisModule } from './infrastructure/redis/redis.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { SessionMiddleware } from './modules/auth/session.middleware.js';
-import { DashboardModule } from './modules/dashboard/dashboard.module.js';
-import { HomeModule } from './modules/home/home.module.js';
-import { ProfileModule } from './modules/profile/profile.module.js';
+import './routes/web.js';
+import { RouteModule } from './support/route/route.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -52,9 +51,7 @@ function assetVersion() {
     }),
 
     AuthModule,
-    HomeModule,
-    DashboardModule,
-    ProfileModule,
+    RouteModule.register(), // isi src/routes/web.ts; controller dan service-nya otomatis dikenali
   ],
 })
 export class AppModule implements NestModule {

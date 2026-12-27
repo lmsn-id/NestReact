@@ -4,6 +4,7 @@ import {
   text,
   timestamp,
   index,
+  uniqueIndex,
 } from 'drizzle-orm/mysql-core';
 
 import { user } from './user.js';
@@ -15,8 +16,8 @@ export const account = mysqlTable(
     userId: varchar('userId', { length: 36 })
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
-    accountId: text('accountId').notNull(),
-    providerId: text('providerId').notNull(),
+    accountId: varchar('accountId', { length: 255 }).notNull(),
+    providerId: varchar('providerId', { length: 64 }).notNull(),
     accessToken: text('accessToken'),
     refreshToken: text('refreshToken'),
     accessTokenExpiresAt: timestamp('accessTokenExpiresAt', {
@@ -39,5 +40,11 @@ export const account = mysqlTable(
       fsp: 3,
     }).notNull(),
   },
-  (table) => [index('account_userId_idx').on(table.userId)],
+  (table) => [
+    index('account_userId_idx').on(table.userId),
+    uniqueIndex('account_provider_unique').on(
+      table.providerId,
+      table.accountId,
+    ),
+  ],
 );

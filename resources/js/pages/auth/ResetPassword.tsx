@@ -1,5 +1,5 @@
 import { Link, useForm, usePage } from '@inertiajs/react';
-import type { FormEvent } from 'react';
+import type { SubmitEvent } from 'react';
 import Button from '@/components/Button';
 import Field from '@/components/Field';
 import GuestLayout from '@/layouts/GuestLayout';
@@ -8,7 +8,7 @@ export default function ResetPassword({ token }: { token: string }) {
   const { minPassword } = usePage().props;
   const form = useForm({ token, password: '', passwordConfirmation: '' });
 
-  function submit(event: FormEvent) {
+  function submit(event: SubmitEvent) {
     event.preventDefault();
     form.post('/reset-password', {
       onError: () => form.reset('password', 'passwordConfirmation'),
